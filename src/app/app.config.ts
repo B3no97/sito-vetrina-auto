@@ -1,6 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-
 import { routes } from './app.routes';
 import { it_IT, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { registerLocaleData } from '@angular/common';
@@ -8,12 +7,43 @@ import it from '@angular/common/locales/it';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 
+// ✅ Import icone Ant Design
+import { NZ_ICONS } from 'ng-zorro-antd/icon';
+import { 
+  PhoneFill, 
+  MailFill, 
+  MessageFill,
+  MenuOutline,
+  CloseOutline,
+  SearchOutline,
+  CarOutline,
+  RedoOutline,
+  ArrowRightOutline
+} from '@ant-design/icons-angular/icons';
+
 registerLocaleData(it);
+
+// ✅ Array di icone da registrare
+const icons = [
+  PhoneFill,
+  MailFill,
+  MessageFill,
+  MenuOutline,
+  CloseOutline,
+  SearchOutline,
+  CarOutline,
+  RedoOutline,
+  ArrowRightOutline
+];
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes), provideNzI18n(it_IT), provideAnimationsAsync(), provideHttpClient()
+    provideRouter(routes), 
+    provideNzI18n(it_IT), 
+    provideAnimationsAsync(), 
+    provideHttpClient(),
+    { provide: NZ_ICONS, useValue: icons }  // ✅ Aggiungi questa riga
   ]
 };

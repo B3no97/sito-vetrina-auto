@@ -58,7 +58,7 @@ export interface VetrinaCompleta {
 @Injectable({ providedIn: 'root' })
 export class GestioneService {
   private http = inject(HttpClient);
-  private apiUrl = environment.apiUrl;
+  private backendUrl = environment.backendUrl;
   
   // ========== SUPABASE CLIENT (SOLO PER STORAGE) ==========
   private supabase: SupabaseClient;
@@ -88,7 +88,7 @@ export class GestioneService {
 
   async loadAuto(): Promise<Auto[]> {
     try {
-      const autos = await firstValueFrom(this.http.get<Auto[]>(`${this.apiUrl}/auto`));
+      const autos = await firstValueFrom(this.http.get<Auto[]>(`${this.backendUrl}/auto`));
       this.autoList.set(autos);
       return autos;
     } catch (error) {
@@ -99,7 +99,7 @@ export class GestioneService {
 
   async addAuto(auto: Omit<Auto, 'id'>) {
     try {
-      const newAuto = await firstValueFrom(this.http.post<Auto>(`${this.apiUrl}/auto`, auto));
+      const newAuto = await firstValueFrom(this.http.post<Auto>(`${this.backendUrl}/auto`, auto));
       this.autoList.update(list => [...list, newAuto]);
       return newAuto;
     } catch (error) {
@@ -111,7 +111,7 @@ export class GestioneService {
   async updateAuto(auto: Auto) {
     try {
       const updatedAuto = await firstValueFrom(
-        this.http.put<Auto>(`${this.apiUrl}/auto/${auto.id}`, auto)
+        this.http.put<Auto>(`${this.backendUrl}/auto/${auto.id}`, auto)
       );
       this.autoList.update(list => list.map(a => a.id === auto.id ? updatedAuto : a));
       return updatedAuto;
@@ -123,7 +123,7 @@ export class GestioneService {
 
   async deleteAuto(id: number) {
     try {
-      await firstValueFrom(this.http.delete(`${this.apiUrl}/auto/${id}`));
+      await firstValueFrom(this.http.delete(`${this.backendUrl}/auto/${id}`));
       this.autoList.update(list => list.filter(a => a.id !== id));
       await this.loadMovimenti();
     } catch (error) {
@@ -137,7 +137,7 @@ export class GestioneService {
   async loadMovimenti() {
     try {
       const movimenti = await firstValueFrom(
-        this.http.get<Movimento[]>(`${this.apiUrl}/movimenti`)
+        this.http.get<Movimento[]>(`${this.backendUrl}/movimenti`)
       );
       this.movimenti.set(movimenti);
     } catch (error) {
@@ -148,7 +148,7 @@ export class GestioneService {
   async loadMovimentiByVeicolo(veicoloId: number) {
     try {
       const movimenti = await firstValueFrom(
-        this.http.get<Movimento[]>(`${this.apiUrl}/movimenti/veicolo/${veicoloId}`)
+        this.http.get<Movimento[]>(`${this.backendUrl}/movimenti/veicolo/${veicoloId}`)
       );
       return movimenti;
     } catch (error) {
@@ -160,7 +160,7 @@ export class GestioneService {
   async addMovimento(movimento: Omit<Movimento, 'id'>) {
     try {
       const newMovimento = await firstValueFrom(
-        this.http.post<Movimento>(`${this.apiUrl}/movimenti`, movimento)
+        this.http.post<Movimento>(`${this.backendUrl}/movimenti`, movimento)
       );
       this.movimenti.update(list => [...list, newMovimento]);
 
@@ -181,7 +181,7 @@ export class GestioneService {
   async updateMovimento(id: number, movimento: Movimento) {
     try {
       const updatedMovimento = await firstValueFrom(
-        this.http.put<Movimento>(`${this.apiUrl}/movimenti/${id}`, movimento)
+        this.http.put<Movimento>(`${this.backendUrl}/movimenti/${id}`, movimento)
       );
       this.movimenti.update(list => list.map(m => m.id === id ? updatedMovimento : m));
       return updatedMovimento;
@@ -193,7 +193,7 @@ export class GestioneService {
 
   async deleteMovimento(id: number) {
     try {
-      await firstValueFrom(this.http.delete(`${this.apiUrl}/movimenti/${id}`));
+      await firstValueFrom(this.http.delete(`${this.backendUrl}/movimenti/${id}`));
       this.movimenti.update(list => list.filter(m => m.id !== id));
     } catch (error) {
       console.error('Errore eliminazione movimento:', error);
@@ -381,41 +381,6 @@ export class GestioneService {
     }
   }
 
-  /**
-   * Salva o aggiorna i dati dell'auto nella tabella auto_vetrina (Aiven)
-   */
-  async saveAutoVetrina(data: AutoVetrina): Promise<void> {
-    try {
-      await firstValueFrom(
-        this.http.post<void>(`${this.apiUrl}/vetrina`, data)
-      );
-    } catch (error) {
-      console.error('Errore salvataggio vetrina:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Salva la galleria immagini nella tabella auto_vetrina_immagini (Aiven)
-   */
-  async saveGalleriaImmagini(autoId: number, urlImmagini: string[]): Promise<void> {
-    try {
-      const immagini = urlImmagini.map((url, index) => ({
-        autoId: autoId,                    // ✅ camelCase
-        urlImmagine: url,                  // ✅ camelCase
-        ordine: index + 1,
-        nomeFile: url.split('/').pop() || `immagine_${index}`,  // ✅ camelCase
-        dimensioneBytes: 0                 // ✅ camelCase
-      }));
-
-      await firstValueFrom(
-        this.http.post<void>(`${this.apiUrl}/vetrina/${autoId}/immagini`, immagini)
-      );
-    } catch (error) {
-      console.error('Errore salvataggio galleria:', error);
-      throw error;
-    }
-  }
 
   /**
    * Carica i dati della vetrina per una specifica auto (Aiven)
@@ -423,7 +388,7 @@ export class GestioneService {
   async loadVetrinaByAuto(autoId: number): Promise<VetrinaCompleta | null> {
     try {
       const response = await firstValueFrom(
-        this.http.get<VetrinaCompleta>(`${this.apiUrl}/vetrina/${autoId}`)
+        this.http.get<VetrinaCompleta>(`${this.backendUrl}/vetrina/${autoId}`)
       );
       return response;
     } catch (error) {
@@ -442,7 +407,7 @@ export class GestioneService {
   async loadAutoInVetrina(): Promise<VetrinaCompleta[]> {
     try {
       const response = await firstValueFrom(
-        this.http.get<VetrinaCompleta[]>(`${this.apiUrl}/vetrina`)
+        this.http.get<VetrinaCompleta[]>(`${this.backendUrl}/vetrina`)
       );
       return response;
     } catch (error) {
@@ -467,7 +432,7 @@ export class GestioneService {
 
       // 3. Elimina dal database (backend gestisce sia auto_vetrina che auto_vetrina_immagini)
       await firstValueFrom(
-        this.http.delete<void>(`${this.apiUrl}/vetrina/${autoId}`)
+        this.http.delete<void>(`${this.backendUrl}/vetrina/${autoId}`)
       );
 
     } catch (error) {
@@ -482,7 +447,7 @@ export class GestioneService {
   async checkHasVetrina(autoId: number): Promise<boolean> {
     try {
       const response = await firstValueFrom(
-        this.http.get<{ hasVetrina: boolean }>(`${this.apiUrl}/vetrina/${autoId}/check`)
+        this.http.get<{ hasVetrina: boolean }>(`${this.backendUrl}/vetrina/${autoId}/check`)
       );
       return response.hasVetrina;
     } catch (error) {

@@ -1,20 +1,72 @@
 <nz-layout class="app-layout">
-  <nz-header>
-    <div class="logo">
-      <a>
-        <img src="https://ng.ant.design/assets/img/logo.svg" alt="logo">
-        <h1>NG-ZORRO</h1>
+  <nz-header class="main-header">
+    <div class="header-container">
+      <!-- Logo con immagine -->
+      <div class="logo">
+        <a routerLink="/home">
+          <img src="images/mc-auto-logo.jpg" alt="M&C Auto" 
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="logo-text">M&C AUTO</span>
+        </a>
+        
+      </div>
+
+      <!-- Contatti Desktop -->
+      <div class="contact-info">
+        <a href="tel:+393123456789" class="contact-item" title="Chiamaci">
+          <span nz-icon nzType="phone" nzTheme="fill"></span>
+          <span class="contact-label">Telefono</span>
+          <span class="contact-value">+39 312 345 6789</span>
+        </a>
+        
+        <a href="https://wa.me/393123456789" target="_blank" class="contact-item" title="Contattaci su WhatsApp">
+          <span nz-icon nzType="message" nzTheme="fill"></span>
+          <span class="contact-label">WhatsApp</span>
+          <span class="contact-value">Scrivici</span>
+        </a>
+        
+        <a href="mailto:info@mcauto.it" class="contact-item" title="Inviaci una email">
+          <span nz-icon nzType="mail" nzTheme="fill"></span>
+          <span class="contact-label">Email</span>
+          <span class="contact-value">info@mcauto.it</span>
+        </a>
+      </div>
+
+      <!-- Menu Mobile -->
+      <button nz-button nzType="text" class="mobile-menu-btn" (click)="toggleMobileMenu()">
+        <span nz-icon [nzType]="mobileMenuOpen ? 'close' : 'menu'" nzTheme="outline"></span>
+      </button>
+    </div>
+
+    <!-- Contatti Mobile Dropdown -->
+    <div class="mobile-contacts" [class.open]="mobileMenuOpen">
+      <a href="tel:+393123456789" class="mobile-contact-item" (click)="toggleMobileMenu()">
+        <span nz-icon nzType="phone" nzTheme="fill"></span>
+        <div class="mobile-contact-text">
+          <span class="mobile-label">Telefono</span>
+          <span class="mobile-value">+39 312 345 6789</span>
+        </div>
+      </a>
+      
+      <a href="https://wa.me/393123456789" target="_blank" class="mobile-contact-item" (click)="toggleMobileMenu()">
+        <span nz-icon nzType="message" nzTheme="fill"></span>
+        <div class="mobile-contact-text">
+          <span class="mobile-label">WhatsApp</span>
+          <span class="mobile-value">Scrivici ora</span>
+        </div>
+      </a>
+      
+      <a href="mailto:info@mcauto.it" class="mobile-contact-item" (click)="toggleMobileMenu()">
+        <span nz-icon nzType="mail" nzTheme="fill"></span>
+        <div class="mobile-contact-text">
+          <span class="mobile-label">Email</span>
+          <span class="mobile-value">info@mcauto.it</span>
+        </div>
       </a>
     </div>
-    <ul nz-menu class="top-nav" nzTheme="dark" nzMode="horizontal">
-      <li nz-menu-item routerLinkActive="ant-menu-item-selected" routerLink="/welcome">Home</li>
-      <li nz-menu-item>Account</li>
-      <li nz-menu-item>Profile</li>
-    </ul>
   </nz-header>
-  <nz-content>
-    <div class="inner-content">
-      <router-outlet></router-outlet>
-    </div>
+
+  <nz-content class="main-content">
+    <router-outlet></router-outlet>
   </nz-content>
 </nz-layout>

@@ -1,46 +1,242 @@
-:host {
-  display: flex;
-}
-
+// ========== LAYOUT FIX ==========
 .app-layout {
-  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.top-nav {
-  line-height: 64px;
+.main-content {
+  flex: 1;
+  padding: 0;
+  background: #f8f9fa;
 }
 
+// ========== HEADER ==========
+.main-header {
+  background: #ffffff;
+  padding: 0 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: auto;
+  line-height: normal;
+  border-bottom: 1px solid #e8e8e8;
+
+  @media (max-width: 768px) {
+    padding: 0 16px;
+  }
+}
+
+.header-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+
+  @media (max-width: 768px) {
+    height: 64px;
+  }
+}
+
+// ========== LOGO ==========
 .logo {
-  float: left;
-  height: 64px;
-  padding-right: 24px;
-  line-height: 64px;
-  background: #001529;
+  display: flex;
+  align-items: center;
+
+  a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    img {
+      height: 56px;
+      width: auto;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+
+      &:hover {
+        transform: scale(1.02);
+      }
+
+      @media (max-width: 768px) {
+        height: 44px;
+      }
+    }
+  }
 }
 
-.logo img {
-  display: inline-block;
-  height: 32px;
-  width: 32px;
-  vertical-align: middle;
+    .logo-text {
+      margin-left: 20px;
+      color: #2c3e50;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      
+      @media (max-width: 768px) {
+        font-size: 1.25rem;
+      }
+      
+      /*@media (max-width: 576px) {
+        display: none; // Nascondi su mobile per salvare spazio
+      }*/
+    }
+
+// ========== CONTATTI DESKTOP ==========
+.contact-info {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+
+  @media (max-width: 1200px) {
+    gap: 24px;
+  }
+
+  @media (max-width: 992px) {
+    display: none;
+  }
 }
 
-.logo h1 {
-  display: inline-block;
-  margin: 0 0 0 15px;
-  color: #fff;
-  font-weight: 600;
-  font-size: 20px;
-  font-family: Avenir,Helvetica Neue,Arial,Helvetica,sans-serif;
-  vertical-align: middle;
+.contact-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: #2c3e50;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  padding: 8px 12px;
+  border-radius: 6px;
+  min-width: 140px;
+
+  &:hover {
+    background: #f8f9fa;
+    transform: translateY(-1px);
+  }
+
+  i {
+    font-size: 20px;
+    color: #2c3e50;
+    margin-bottom: 4px;
+  }
+
+  .contact-label {
+    font-size: 11px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .contact-value {
+    font-size: 14px;
+    color: #2c3e50;
+    font-weight: 500;
+  }
+
+  @media (max-width: 1200px) {
+    min-width: auto;
+    padding: 8px;
+    
+    .contact-label,
+    .contact-value {
+      display: none;
+    }
+
+    i {
+      font-size: 22px;
+      margin-bottom: 0;
+    }
+  }
 }
 
-nz-content {
-  padding: 24px 50px;
+// ========== MENU MOBILE ==========
+.mobile-menu-btn {
+  display: none;
+  color: #2c3e50;
+  font-size: 24px;
+  padding: 8px;
+  height: auto;
+
+  &:hover {
+    background: #f8f9fa;
+  }
+
+  @media (max-width: 992px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
-.inner-content {
-  padding: 24px;
-  background: #fff;
-  height: 100%;
+.mobile-contacts {
+  display: none;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  background: #f8f9fa;
+
+  &.open {
+    max-height: 250px;
+    border-top: 1px solid #e8e8e8;
+  }
+
+  @media (max-width: 992px) {
+    display: block;
+  }
+}
+
+.mobile-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  color: #2c3e50;
+  text-decoration: none;
+  border-bottom: 1px solid #e8e8e8;
+  transition: background 0.2s ease;
+
+  i {
+    font-size: 24px;
+    color: #2c3e50;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: #ffffff;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .mobile-contact-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mobile-label {
+    font-size: 11px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .mobile-value {
+    font-size: 15px;
+    color: #2c3e50;
+    font-weight: 500;
+  }
+}
+
+// ========== RESPONSIVE ==========
+@media (min-width: 993px) and (max-width: 1200px) {
+  .contact-info {
+    gap: 16px;
+  }
 }

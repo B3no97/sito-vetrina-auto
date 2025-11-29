@@ -151,7 +151,7 @@ export class HomeVetrinaComponent implements OnInit {
   }
 
   vediDettaglio(auto: Auto) {
-    this.router.navigate(['/vetrina/auto', auto.id]);
+    this.router.navigate(['/home/auto', auto.id]);
   }
 
   getCostoAcquisto(autoId: number): number {
