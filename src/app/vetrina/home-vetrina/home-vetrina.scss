@@ -14,11 +14,11 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 .page-header {
   background: $white;
   border-bottom: 1px solid $border-color;
-  padding: 48px 0 32px;
+  padding: 24px 0 24px;
   margin: 0; // ✅ Fix sovrapposizione
 
   @media (max-width: 768px) {
-    padding: 32px 0 24px;
+    padding: 24px 0 24px;
   }
 
   .page-title {
@@ -58,7 +58,7 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 
 // ========== FILTERS SECTION ==========
 .filters-section {
-  padding: 32px 0;
+  padding: 24px 0;
   background: $bg-light;
 
   .filters-card {
@@ -89,12 +89,12 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 
 // ========== AUTO SECTION ==========
 .auto-section {
-  padding: 48px 0 80px;
+  padding: 8px 0 80px;
   background: $bg-light;
   min-height: 60vh;
 
   @media (max-width: 768px) {
-    padding: 32px 0 64px;
+    padding: 8px 0 64px;
   }
 }
 
@@ -117,7 +117,7 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   ::ng-deep .ant-card-body {
-    padding: 20px;
+    padding: 15px;
     flex: 1;
     display: flex;
     flex-direction: column;
