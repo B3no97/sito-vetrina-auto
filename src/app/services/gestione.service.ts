@@ -75,6 +75,7 @@ export class GestioneService {
   autoList = signal<Auto[]>([]);
   movimenti = signal<Movimento[]>([]);
 
+  // ✅ NUOVO COSTRUTTORE (senza chiamate automatiche)
   constructor() {
     // Inizializza Supabase solo per Storage (disabilita auth)
     this.supabase = createClient(
@@ -88,9 +89,6 @@ export class GestioneService {
         }
       }
     );
-    
-    this.loadAuto();
-    this.loadMovimenti();
   }
 
   // ========== METODI API AUTO (AIVEN) ==========
