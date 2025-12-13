@@ -100,38 +100,42 @@ export class DettaglioAutoComponent implements OnInit {
   async caricaDettaglio() {
     this.loading = true;
     try {
-      // ✅ Carica dati auto
-      await this.gestione.loadAuto();
-      this.auto = this.gestione.getAutoById(this.autoId) || null;
-      
-      if (!this.auto || this.auto.stato !== 'Disponibile') {
-        console.error('Auto non disponibile');
-        return;
-      }
-
-      // ✅ Carica dati vetrina + immagini
+      // ✅ Carica SOLO dati vetrina (endpoint pubblico)
       const vetrina = await this.gestione.loadVetrinaByAuto(this.autoId);
       
       if (!vetrina) {
         console.error('Dati vetrina non trovati');
-        // Usa placeholder
-        this.images = [this.PLACEHOLDER_IMAGE];
+        this.loading = false;
         return;
       }
 
+      // ✅ Crea oggetto Auto dai dati vetrina
+      this.auto = {
+        id: vetrina.autoId,
+        marca: vetrina.marca || '',
+        modello: vetrina.modello || '',
+        targa: vetrina.targa || '',
+        annoImmatricolazione: vetrina.annoImmatricolazione || 0,
+        carburante: vetrina.alimentazione || '',
+        chilometraggio: vetrina.chilometraggio || 0,
+        tipoCambio: vetrina.tipoCambio || '',
+        dataAcquisto: '',
+        stato: 'Disponibile'
+      };
+
       // ✅ Dati vetrina
-      this.prezzoVetrina = vetrina.prezzoVendita;
+      this.prezzoVetrina = vetrina.prezzoVendita?.valueOf() || 0;
       this.descrizioneVetrina = vetrina.descrizione;
-      this.immaginePrincipale = vetrina.immaginePrincipale;
+      this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
       // ✅ Galleria immagini
       if (vetrina.immagini && vetrina.immagini.length > 0) {
         this.images = vetrina.immagini
-          .sort((a, b) => a.ordine - b.ordine)
+          .sort((a, b) => (a.ordine || 0) - (b.ordine || 0))
           .map(img => img.urlImmagine);
       } else {
         // Fallback: usa solo immagine principale
-        this.images = [this.immaginePrincipale];
+        this.images = this.immaginePrincipale ? [this.immaginePrincipale] : [this.PLACEHOLDER_IMAGE];
       }
 
       console.log('✅ Dettaglio caricato:', {
@@ -143,6 +147,7 @@ export class DettaglioAutoComponent implements OnInit {
     } catch (error) {
       console.error('❌ Errore caricamento dettaglio:', error);
       this.images = [this.PLACEHOLDER_IMAGE];
+      this.auto = null;
     } finally {
       this.loading = false;
     }
@@ -152,35 +157,8 @@ export class DettaglioAutoComponent implements OnInit {
     this.location.back();
   }
 
-  getCostoAcquisto(): number {
-    return this.gestione.getCostoAcquistoByAuto(this.autoId);
-  }
-
-  getCostiAggiuntivi(): number {
-    return this.gestione.getCostiAggiuntivi(this.autoId);
-  }
-
   getPrezzoVendita(): number {
-    // ✅ Usa prezzo dalla vetrina
-    if (this.prezzoVetrina > 0) {
-      return this.prezzoVetrina;
-    }
-    
-    // Fallback: calcola con margine
-    const costoTotale = this.getCostoAcquisto() + this.getCostiAggiuntivi();
-    return Math.round(costoTotale * 1.2);
-  }
-
-  getGiorniFerma(): number {
-    if (!this.auto) return 0;
-    const oggi = new Date();
-    const dataAcquisto = new Date(this.auto.dataAcquisto);
-    return Math.floor((oggi.getTime() - dataAcquisto.getTime()) / (1000 * 60 * 60 * 24));
-  }
-
-  // ✅ Non più necessario - usiamo immagini reali
-  getImageUrl(auto: Auto, index: number): string {
-    return this.images[index] || this.PLACEHOLDER_IMAGE;
+    return this.prezzoVetrina;
   }
 
   apriModalContatto() {
@@ -207,7 +185,7 @@ export class DettaglioAutoComponent implements OnInit {
         contatto: formValue
       });
 
-      // Simula invio
+      // Simula invio (puoi implementare un endpoint backend per inviare email)
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       this.message.success('Richiesta inviata con successo! Ti contatteremo presto.');
@@ -221,14 +199,14 @@ export class DettaglioAutoComponent implements OnInit {
   }
 
   chiamaOra() {
-    window.location.href = 'tel:+393331234567';
+    window.location.href = 'tel:+393123456789';
   }
 
   inviaWhatsApp() {
     if (!this.auto) return;
     const messaggio = encodeURIComponent(
-      `Ciao, sono interessato a ${this.auto.marca} ${this.auto.modello} (${this.auto.targa})`
+      `Ciao, sono interessato a ${this.auto.marca} ${this.auto.modello}`
     );
-    window.open(`https://wa.me/393331234567?text=${messaggio}`, '_blank');
+    window.open(`https://wa.me/393123456789?text=${messaggio}`, '_blank');
   }
 }

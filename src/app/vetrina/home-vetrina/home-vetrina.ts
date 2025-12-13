@@ -86,36 +86,32 @@ export class HomeVetrinaComponent implements OnInit {
   async caricaAuto() {
     this.loading = true;
     try {
-      // ✅ Carica tutte le auto
-      await this.gestione.loadAuto();
-      
-      // ✅ Carica le auto pubblicate in vetrina
+      // ✅ IMPORTANTE: Carica SOLO auto in vetrina (endpoint pubblico)
+      // NON caricare gestione.loadAuto() perché richiederebbe autenticazione
       const autoInVetrina = await this.gestione.loadAutoInVetrina();
       
       console.log('📋 Auto in vetrina:', autoInVetrina);
       
-      // ✅ Filtra solo auto disponibili E pubblicate
-      const autoDisponibili = this.gestione.autoList()
-        .filter(auto => auto.stato === 'Disponibile');
-      
-      // ✅ Combina dati auto + dati vetrina
-      this.autoDisponibili = autoDisponibili.map(auto => {
-        // 🔹 FIX: Usa "autoId" invece di "auto_id"
-        const vetrina = autoInVetrina.find(v => v.autoId === auto.id);
-        
-        if (vetrina) {
-          console.log(`✅ Trovata vetrina per auto ${auto.id}:`, {
-            immaginePrincipale: vetrina.immaginePrincipale,
-            prezzoVendita: vetrina.prezzoVendita
-          });
-        }
-        
-        return {
-          ...auto,
-          immaginePrincipale: vetrina?.immaginePrincipale,
-          prezzoVetrina: vetrina?.prezzoVendita,
-          descrizione: vetrina?.descrizione
+      // ✅ Mappa i dati dalla vetrina
+      this.autoDisponibili = autoInVetrina.map(vetrina => {
+        // Crea oggetto Auto dai dati della vetrina
+        const auto: AutoConImmagine = {
+          id: vetrina.autoId,
+          marca: vetrina.marca || '',
+          modello: vetrina.modello || '',
+          targa: vetrina.targa || '',
+          annoImmatricolazione: vetrina.annoImmatricolazione || 0,
+          carburante: vetrina.alimentazione || '',
+          chilometraggio: vetrina.chilometraggio || 0,
+          tipoCambio: vetrina.tipoCambio || '',
+          dataAcquisto: '', // Non necessario per vetrina
+          stato: 'Disponibile',
+          // Dati vetrina
+          immaginePrincipale: vetrina.immaginePrincipale,
+          prezzoVetrina: vetrina.prezzoVendita?.valueOf(),
+          descrizione: vetrina.descrizione
         };
+        return auto;
       }).filter(auto => auto.immaginePrincipale); // ✅ Mostra solo auto con immagini
       
       this.autoFiltrate = [...this.autoDisponibili];
@@ -154,27 +150,9 @@ export class HomeVetrinaComponent implements OnInit {
     this.router.navigate(['/home/auto', auto.id]);
   }
 
-  getCostoAcquisto(autoId: number): number {
-    return this.gestione.getCostoAcquistoByAuto(autoId);
-  }
-
   getPrezzoVendita(auto: AutoConImmagine): number {
-    // ✅ Usa il prezzo dalla vetrina se disponibile
-    if (auto.prezzoVetrina) {
-      return auto.prezzoVetrina;
-    }
-    
-    // Altrimenti calcola con margine
-    const costoAcquisto = this.getCostoAcquisto(auto.id);
-    const costiAggiuntivi = this.gestione.getCostiAggiuntivi(auto.id);
-    const totale = costoAcquisto + costiAggiuntivi;
-    return Math.round(totale * 1.2);
-  }
-
-  getGiorniFerma(auto: Auto): number {
-    const oggi = new Date();
-    const dataAcquisto = new Date(auto.dataAcquisto);
-    return Math.floor((oggi.getTime() - dataAcquisto.getTime()) / (1000 * 60 * 60 * 24));
+    // ✅ Usa il prezzo dalla vetrina
+    return auto.prezzoVetrina || 0;
   }
 
   getImageUrl(auto: AutoConImmagine): string {
