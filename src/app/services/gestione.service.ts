@@ -45,14 +45,23 @@ export interface AutoVetrinaImmagine {
 }
 
 export interface VetrinaCompleta {
-  autoId: number;              // ✅ camelCase
+  autoId: number;
   descrizione: string;
-  prezzoVendita: number;       // ✅ camelCase
-  immaginePrincipale: string;  // ✅ camelCase
-  dataPubblicazione: string;   // ✅ camelCase
-  dataModifica: string;        // ✅ camelCase
-  pubblicata: boolean;         // ✅ boolean, non number
+  prezzoVendita: number;
+  immaginePrincipale: string;
+  dataPubblicazione: string;
+  dataModifica: string;
+  pubblicata: boolean;
   immagini: AutoVetrinaImmagine[];
+  
+  // ✅ AGGIUNTI: Dati auto dal backend
+  marca?: string;
+  modello?: string;
+  targa?: string;
+  annoImmatricolazione?: number;
+  alimentazione?: string;
+  chilometraggio?: number;
+  tipoCambio?: string;
 }
 
 @Injectable({ providedIn: 'root' })
