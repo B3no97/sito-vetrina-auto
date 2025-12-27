@@ -1,8 +1,7 @@
 <div class="dettaglio-container">
-  
   <nz-spin [nzSpinning]="loading" nzSize="large">
-    
-    <!-- Auto non trovata -->
+
+    <!-- AUTO NON TROVATA -->
     <nz-result
       *ngIf="!loading && !auto"
       nzStatus="404"
@@ -15,10 +14,10 @@
       </div>
     </nz-result>
 
-    <!-- Contenuto -->
+    <!-- CONTENUTO -->
     <div *ngIf="auto && !loading" class="content">
-      
-      <!-- Header con Back e Titolo -->
+
+      <!-- HEADER -->
       <div class="detail-header">
         <div class="detail-header-content">
           <div class="back-link" (click)="tornaIndietro()">
@@ -27,39 +26,40 @@
           <h1 class="detail-title">{{ auto.marca }} {{ auto.modello }}</h1>
         </div>
       </div>
-      
+
       <div class="container">
-        
         <nz-row [nzGutter]="[24, 24]">
-          
-          <!-- Colonna Sinistra - Immagini -->
+
+          <!-- COLONNA SINISTRA -->
           <nz-col [nzXs]="24" [nzLg]="14">
-            
-            <!-- Carousel Immagini con Controlli -->
+
+            <!-- IMMAGINI -->
             <nz-card class="image-card">
-              <nz-carousel 
+              <nz-carousel
+                *ngIf="images?.length"
                 [nzEffect]="'fade'"
                 [nzAutoPlay]="false"
                 [nzDots]="true"
                 [nzEnableSwipe]="true"
                 nzDotPosition="bottom">
+
                 <div nz-carousel-content *ngFor="let img of images; let i = index">
                   <div class="carousel-image">
-                    <img 
-                      [src]="img" 
+                    <img
+                      [src]="img"
                       [alt]="auto.marca + ' ' + auto.modello + ' - Immagine ' + (i + 1)" />
                   </div>
                 </div>
               </nz-carousel>
-              
-              <!-- Contatore immagini -->
-              <div class="image-counter" *ngIf="images.length > 1">
+
+              <div class="image-counter" *ngIf="images?.length as count">
                 <span nz-icon nzType="picture" nzTheme="outline"></span>
-                {{ images.length }} foto
+                {{ count }} foto
               </div>
+
             </nz-card>
 
-            <!-- Descrizione - Visibile su Desktop -->
+            <!-- DESCRIZIONE DESKTOP -->
             <nz-card class="description-card desktop-only">
               <h3 class="section-title">
                 <span nz-icon nzType="file-text" nzTheme="outline"></span>
@@ -71,19 +71,18 @@
                 </p>
                 <ng-template #defaultDesc>
                   <p>
-                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni, 
+                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
                     pronta per essere guidata. Veicolo revisionato e certificato.
                   </p>
                 </ng-template>
               </div>
             </nz-card>
-
           </nz-col>
 
-          <!-- Colonna Destra - Info e Azioni -->
+          <!-- COLONNA DESTRA -->
           <nz-col [nzXs]="24" [nzLg]="10">
-            
-            <!-- Prezzo -->
+
+            <!-- PREZZO -->
             <nz-card class="price-card">
               <div class="price-section">
                 <span class="price-label">Prezzo di vendita</span>
@@ -94,39 +93,41 @@
               </div>
             </nz-card>
 
-            <!-- Dettagli Tecnici -->
+            <!-- DETTAGLI -->
             <nz-card class="details-card">
               <h3 class="section-title">
                 <span nz-icon nzType="car" nzTheme="outline"></span>
                 Dettagli Veicolo
               </h3>
-              
+
               <div class="detail-grid">
                 <div class="detail-item">
                   <span class="detail-label">Marca</span>
                   <span class="detail-value">{{ auto.marca }}</span>
                 </div>
-                
+
                 <div class="detail-item">
                   <span class="detail-label">Modello</span>
                   <span class="detail-value">{{ auto.modello }}</span>
                 </div>
-                
+
                 <div class="detail-item">
                   <span class="detail-label">Anno</span>
                   <span class="detail-value">{{ auto.annoImmatricolazione }}</span>
                 </div>
-                
+
                 <div class="detail-item">
                   <span class="detail-label">Carburante</span>
                   <span class="detail-value">{{ auto.carburante }}</span>
                 </div>
-                
+
                 <div class="detail-item">
                   <span class="detail-label">Chilometri</span>
-                  <span class="detail-value">{{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km</span>
+                  <span class="detail-value">
+                    {{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km
+                  </span>
                 </div>
-                
+
                 <div class="detail-item">
                   <span class="detail-label">Cambio</span>
                   <span class="detail-value">{{ auto.tipoCambio }}</span>
@@ -134,7 +135,7 @@
               </div>
             </nz-card>
 
-            <!-- Descrizione - Visibile su Mobile -->
+            <!-- DESCRIZIONE MOBILE -->
             <nz-card class="description-card mobile-only">
               <h3 class="section-title">
                 <span nz-icon nzType="file-text" nzTheme="outline"></span>
@@ -146,42 +147,44 @@
                 </p>
                 <ng-template #defaultDescMobile>
                   <p>
-                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni, 
+                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
                     pronta per essere guidata. Veicolo revisionato e certificato.
                   </p>
                 </ng-template>
               </div>
             </nz-card>
 
-            <!-- Azioni di Contatto -->
+            <!-- AZIONI -->
             <nz-card class="actions-card">
               <h3 class="section-title">
                 <span nz-icon nzType="phone" nzTheme="outline"></span>
                 Contattaci
               </h3>
-              
+
               <div class="contact-info-box">
                 <p class="contact-message">
                   Sei interessato a questo veicolo? Chiamaci o scrivici su WhatsApp!
                 </p>
               </div>
-              
+
               <div class="actions-buttons">
-                <button 
-                  nz-button 
-                  nzType="default" 
-                  nzSize="large" 
+                <button
+                  type="button"
+                  nz-button
+                  nzType="default"
+                  nzSize="large"
                   nzBlock
                   class="btn-phone"
                   (click)="chiamaOra()">
                   <span nz-icon nzType="phone" nzTheme="fill"></span>
                   Chiama ora
                 </button>
-                
-                <button 
-                  nz-button 
+
+                <button
+                  type="button"
+                  nz-button
                   nzType="primary"
-                  nzSize="large" 
+                  nzSize="large"
                   nzBlock
                   class="btn-whatsapp"
                   (click)="inviaWhatsApp()">
@@ -189,26 +192,11 @@
                   WhatsApp
                 </button>
               </div>
-              
-              <div class="contact-details">
-                <div class="contact-detail-item">
-                  <span nz-icon nzType="phone" nzTheme="outline"></span>
-                  <span>+39 334 196 6609</span>
-                </div>
-                <div class="contact-detail-item">
-                  <span nz-icon nzType="environment" nzTheme="outline"></span>
-                  <span>Porto Mantovano (MN)</span>
-                </div>
-              </div>
             </nz-card>
 
           </nz-col>
-
         </nz-row>
-
       </div>
     </div>
-
   </nz-spin>
-
 </div>
