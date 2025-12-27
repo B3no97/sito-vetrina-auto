@@ -23,21 +23,9 @@ import { FacebookFill, InstagramFill } from '@ant-design/icons-angular/icons';
 export class App implements OnInit {
   private swUpdate = inject(SwUpdateService);
   
-  mobileMenuOpen = false;
-  
   ngOnInit() {
     // Il service è già inizializzato automaticamente
     console.log('✅ PWA Update Service initialized');
-  }
-  
-  toggleMobileMenu(): void {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
-  }
-  
-  floatingMenuOpen = false;
-
-  toggleFloatingMenu() {
-    this.floatingMenuOpen = !this.floatingMenuOpen;
   }
  
 }
