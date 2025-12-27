@@ -319,3 +319,69 @@
     }
   }
 }
+
+// ========== ICONE BRAND ==========
+.brand-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.brand-icon-mobile {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+// Colori specifici per ogni brand
+.contact-whatsapp {
+  &:hover {
+    background: rgba(37, 211, 102, 0.1) !important;
+    
+    .brand-icon {
+      color: #25D366;
+    }
+  }
+}
+
+.contact-facebook {
+  &:hover {
+    background: rgba(24, 119, 242, 0.1) !important;
+    
+    .brand-icon {
+      color: #1877F2;
+    }
+  }
+}
+
+.contact-instagram {
+  &:hover {
+    background: rgba(225, 48, 108, 0.1) !important;
+    
+    .brand-icon {
+      color: #E1306C;
+    }
+  }
+}
+
+// Versione mobile
+.mobile-contact-item {
+  &.contact-whatsapp {
+    .brand-icon-mobile {
+      color: #25D366;
+    }
+  }
+  
+  &.contact-facebook {
+    .brand-icon-mobile {
+      color: #1877F2;
+    }
+  }
+  
+  &.contact-instagram {
+    .brand-icon-mobile {
+      color: #E1306C;
+    }
+  }
+}
