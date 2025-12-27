@@ -2,25 +2,6 @@
   
   <nz-spin [nzSpinning]="loading" nzSize="large">
     
-    <!-- Header Personalizzato con Back Button -->
-    <div *ngIf="auto" class="custom-page-header">
-      <div class="header-content">
-        <div class="header-left">
-          <button 
-            nz-button 
-            nzType="default" 
-            class="back-button"
-            (click)="tornaIndietro()">
-            <span nz-icon nzType="left" nzTheme="outline"></span>
-          </button>
-          
-          <div class="header-title-section">
-            <h1 class="header-title">{{ auto.marca }} {{ auto.modello }}</h1>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Auto non trovata -->
     <nz-result
       *ngIf="!loading && !auto"
@@ -42,6 +23,19 @@
           
           <!-- Colonna Sinistra - Immagini -->
           <nz-col [nzXs]="24" [nzLg]="14">
+            
+            <!-- Header con Back Button e Titolo (sopra il carosello) -->
+            <div class="page-title-section">
+              <button 
+                nz-button 
+                nzType="default" 
+                class="back-button"
+                (click)="tornaIndietro()">
+                <span nz-icon nzType="left" nzTheme="outline"></span>
+              </button>
+              
+              <h1 class="page-title">{{ auto.marca }} {{ auto.modello }}</h1>
+            </div>
             
             <!-- Carousel Immagini con Controlli -->
             <nz-card class="image-card">

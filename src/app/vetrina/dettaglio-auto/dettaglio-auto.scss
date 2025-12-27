@@ -30,41 +30,17 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 }
 
-// ===== CUSTOM PAGE HEADER =====
-.custom-page-header {
-  background: $white;
-  padding: 0 24px;
-  box-shadow: $shadow-sm;
-  border-bottom: 1px solid $border-color;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  
-  @media (max-width: 768px) {
-    padding: 0 16px;
-    position: static;
-  }
-}
-
-.header-content {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 80px;
-  
-  @media (max-width: 768px) {
-    height: 64px;
-  }
-}
-
-.header-left {
+// ===== PAGE TITLE SECTION (sopra carosello) =====
+.page-title-section {
   display: flex;
   align-items: center;
   gap: 16px;
-  flex: 1;
-  min-width: 0;
+  margin-bottom: 20px;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
 }
 
 .back-button {
@@ -81,11 +57,13 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
   
   &:hover {
     background: $bg-light !important;
     border-color: $accent-color !important;
     transform: translateX(-2px);
+    box-shadow: $shadow-md;
     
     span[nz-icon] {
       color: $accent-color !important;
@@ -101,26 +79,28 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     width: 40px;
     height: 40px;
     min-width: 40px;
+    
+    span[nz-icon] {
+      font-size: 18px !important;
+    }
   }
 }
 
-.header-title-section {
-  flex: 1;
-  min-width: 0;
-}
-
-.header-title {
+.page-title {
   font-size: 28px;
   font-weight: 700;
   color: $text-dark;
   margin: 0;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
   
   @media (max-width: 768px) {
     font-size: 20px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 18px;
   }
 }
 
@@ -449,11 +429,9 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
 // ===== ACTIONS CARD =====
 .actions-card {
-  position: sticky;
-  top: 96px;
-  
-  @media (max-width: 991px) {
-    position: static;
+  @media (min-width: 992px) {
+    position: sticky;
+    top: 24px;
   }
 }
 
