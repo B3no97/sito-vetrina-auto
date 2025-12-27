@@ -69,21 +69,17 @@
   }
 }
 
-    .logo-text {
-      margin-left: 20px;
-      color: #2c3e50;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      
-      @media (max-width: 768px) {
-        font-size: 1.25rem;
-      }
-      
-      /*@media (max-width: 576px) {
-        display: none; // Nascondi su mobile per salvare spazio
-      }*/
-    }
+.logo-text {
+  margin-left: 20px;
+  color: #2c3e50;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  
+  @media (max-width: 768px) {
+    font-size: 1.25rem;
+  }
+}
 
 // ========== CONTATTI DESKTOP ==========
 .contact-info {
@@ -153,84 +149,146 @@
   }
 }
 
-// ========== MENU MOBILE ==========
-.mobile-menu-btn {
-  display: none;
-  color: #2c3e50;
-  font-size: 24px;
-  padding: 8px;
-  height: auto;
+// ========== ICONE BRAND DESKTOP ==========
+.brand-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
 
+// Colori specifici per ogni brand (desktop)
+.contact-whatsapp {
   &:hover {
-    background: #f8f9fa;
+    background: rgba(37, 211, 102, 0.1) !important;
+    
+    .brand-icon {
+      color: #25D366;
+    }
   }
+}
+
+.contact-facebook {
+  &:hover {
+    background: rgba(24, 119, 242, 0.1) !important;
+    
+    .brand-icon {
+      color: #1877F2;
+    }
+  }
+}
+
+.contact-instagram {
+  &:hover {
+    background: rgba(225, 48, 108, 0.1) !important;
+    
+    .brand-icon {
+      color: #E1306C;
+    }
+  }
+}
+
+// ========== CONTATTI MOBILE - ICONE SEMPRE VISIBILI ==========
+.mobile-contact-icons {
+  display: none;
+  align-items: center;
+  gap: 8px;
 
   @media (max-width: 992px) {
     display: flex;
-    align-items: center;
-    justify-content: center;
   }
 }
 
-.mobile-contacts {
-  display: none;
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-  background: #f8f9fa;
-
-  &.open {
-    max-height: 250px;
-    border-top: 1px solid #e8e8e8;
-  }
-
-  @media (max-width: 992px) {
-    display: block;
-  }
-}
-
-.mobile-contact-item {
+.mobile-icon-btn {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 24px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f8f9fa;
   color: #2c3e50;
   text-decoration: none;
-  border-bottom: 1px solid #e8e8e8;
-  transition: background 0.2s ease;
+  transition: all 0.3s ease;
+  border: 1px solid #e8e8e8;
+
+  &:active {
+    transform: scale(0.95);
+  }
 
   i {
-    font-size: 24px;
-    color: #2c3e50;
-    flex-shrink: 0;
+    font-size: 20px;
   }
 
+  @media (max-width: 576px) {
+    width: 40px;
+    height: 40px;
+
+    i {
+      font-size: 18px;
+    }
+  }
+}
+
+.mobile-brand-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+
+  @media (max-width: 576px) {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Hover states per mobile icons
+.mobile-icon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mobile-whatsapp {
   &:hover {
-    background: #ffffff;
+    background: #25D366;
+    border-color: #25D366;
+    
+    .mobile-brand-icon {
+      color: white;
+    }
   }
-
-  &:last-child {
-    border-bottom: none;
+  
+  .mobile-brand-icon {
+    color: #25D366;
   }
+}
 
-  .mobile-contact-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.mobile-facebook {
+  &:hover {
+    background: #1877F2;
+    border-color: #1877F2;
+    
+    .mobile-brand-icon {
+      color: white;
+    }
   }
-
-  .mobile-label {
-    font-size: 11px;
-    color: #7f8c8d;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: 600;
+  
+  .mobile-brand-icon {
+    color: #1877F2;
   }
+}
 
-  .mobile-value {
-    font-size: 15px;
-    color: #2c3e50;
-    font-weight: 500;
+.mobile-instagram {
+  &:hover {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    border-color: #e1306c;
+    
+    .mobile-brand-icon {
+      color: white;
+    }
+  }
+  
+  .mobile-brand-icon {
+    color: #E1306C;
   }
 }
 
@@ -306,82 +364,12 @@
       padding: 0 16px;
     }
 
-    .footer-logo img {
-      height: 64px;
-    }
-
     .footer-company {
       font-size: 14px;
     }
 
     .footer-details {
       font-size: 13px;
-    }
-  }
-}
-
-// ========== ICONE BRAND ==========
-.brand-icon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  margin-bottom: 4px;
-}
-
-.brand-icon-mobile {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-// Colori specifici per ogni brand
-.contact-whatsapp {
-  &:hover {
-    background: rgba(37, 211, 102, 0.1) !important;
-    
-    .brand-icon {
-      color: #25D366;
-    }
-  }
-}
-
-.contact-facebook {
-  &:hover {
-    background: rgba(24, 119, 242, 0.1) !important;
-    
-    .brand-icon {
-      color: #1877F2;
-    }
-  }
-}
-
-.contact-instagram {
-  &:hover {
-    background: rgba(225, 48, 108, 0.1) !important;
-    
-    .brand-icon {
-      color: #E1306C;
-    }
-  }
-}
-
-// Versione mobile
-.mobile-contact-item {
-  &.contact-whatsapp {
-    .brand-icon-mobile {
-      color: #25D366;
-    }
-  }
-  
-  &.contact-facebook {
-    .brand-icon-mobile {
-      color: #1877F2;
-    }
-  }
-  
-  &.contact-instagram {
-    .brand-icon-mobile {
-      color: #E1306C;
     }
   }
 }
