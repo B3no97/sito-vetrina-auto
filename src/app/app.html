@@ -1,4 +1,5 @@
 <nz-layout class="app-layout">
+  <!-- HEADER -->
   <nz-header class="main-header">
     <div class="header-container">
       <!-- Logo con immagine -->
@@ -8,7 +9,6 @@
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <span class="logo-text">M&C AUTO</span>
         </a>
-        
       </div>
 
       <!-- Contatti Desktop -->
@@ -18,17 +18,23 @@
           <span class="contact-label">Telefono</span>
           <span class="contact-value">+39 312 345 6789</span>
         </a>
-        
+
         <a href="https://wa.me/393123456789" target="_blank" class="contact-item" title="Contattaci su WhatsApp">
           <span nz-icon nzType="message" nzTheme="fill"></span>
           <span class="contact-label">WhatsApp</span>
-          <span class="contact-value">Scrivici</span>
+          <span class="contact-value">Contattaci</span>
         </a>
-        
-        <a href="mailto:info@mcauto.it" class="contact-item" title="Inviaci una email">
-          <span nz-icon nzType="mail" nzTheme="fill"></span>
-          <span class="contact-label">Email</span>
-          <span class="contact-value">info@mcauto.it</span>
+
+        <a href="https://www.facebook.com/automarisa" target="_blank" class="contact-item" title="Seguici su Facebook">
+          <span nz-icon nzType="facebook" nzTheme="fill"></span>
+          <span class="contact-label">Facebook</span>
+          <span class="contact-value">Seguici</span>
+        </a>
+
+        <a href="https://www.instagram.com/tuoprofilo" target="_blank" class="contact-item" title="Seguici su Instagram">
+          <span nz-icon nzType="instagram" nzTheme="fill"></span>
+          <span class="contact-label">Instagram</span>
+          <span class="contact-value">@tuoprofilo</span>
         </a>
       </div>
 
@@ -55,18 +61,59 @@
           <span class="mobile-value">Scrivici ora</span>
         </div>
       </a>
-      
-      <a href="mailto:info@mcauto.it" class="mobile-contact-item" (click)="toggleMobileMenu()">
-        <span nz-icon nzType="mail" nzTheme="fill"></span>
+
+      <a href="https://www.facebook.com/automarisa" target="_blank" class="mobile-contact-item" (click)="toggleMobileMenu()">
+        <span nz-icon nzType="facebook" nzTheme="fill"></span>
         <div class="mobile-contact-text">
-          <span class="mobile-label">Email</span>
-          <span class="mobile-value">info@mcauto.it</span>
+          <span class="mobile-label">Facebook</span>
+          <span class="mobile-value">Seguici</span>
+        </div>
+      </a>
+
+      <a href="https://www.instagram.com/tuoprofilo" target="_blank" class="mobile-contact-item" (click)="toggleMobileMenu()">
+        <span nz-icon nzType="instagram" nzTheme="fill"></span>
+        <div class="mobile-contact-text">
+          <span class="mobile-label">Instagram</span>
+          <span class="mobile-value">@tuoprofilo</span>
         </div>
       </a>
     </div>
   </nz-header>
 
+  <!-- CONTENT -->
   <nz-content class="main-content">
     <router-outlet></router-outlet>
   </nz-content>
+
+  <!-- FOOTER -->
+  <nz-footer class="footer-section">
+    <div class="footer-container">
+
+      <!-- Logo -->
+      <div class="footer-logo">
+        <img src="images/mc-auto-logo-circle.png" alt="M&C Auto" />
+      </div>
+
+      <!-- Testo e dati aziendali -->
+      <div class="footer-info">
+        <p class="footer-company">
+          © 2026 M&C AUTO SNC di Carlo Borroi e Marisa Cattoni
+        </p>
+        <p class="footer-details">
+          Via Atene 12/D – 46047 Porto Mantovano (MN)<br>
+          P.IVA / C.F. 02774460204 – PEC: mcautosnc@arubapec.it
+        </p>
+
+        <div class="footer-links">
+          <a href="#">Privacy Policy</a>
+          <span class="separator">•</span>
+          <a href="#">Cookie Policy</a>
+          <span class="separator">•</span>
+          <a href="#">Contatti</a>
+        </div>
+      </div>
+
+    </div>
+  </nz-footer>
+
 </nz-layout>
