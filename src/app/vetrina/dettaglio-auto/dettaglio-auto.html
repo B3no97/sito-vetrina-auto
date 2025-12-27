@@ -16,16 +16,8 @@
           
           <div class="header-title-section">
             <h1 class="header-title">{{ auto.marca }} {{ auto.modello }}</h1>
-            <!--<span class="header-subtitle">{{ auto.targa }}</span>-->
           </div>
         </div>
-        
-        <!--<div class="header-right">
-          <nz-tag [nzColor]="'green'" class="disponibile-tag">
-            <span nz-icon nzType="check-circle" nzTheme="outline"></span>
-            Disponibile
-          </nz-tag>
-        </div>-->
       </div>
     </div>
 
@@ -46,118 +38,175 @@
     <div *ngIf="auto && !loading" class="content">
       <div class="container">
         
-        <nz-row [nzGutter]="24">
+        <nz-row [nzGutter]="[24, 24]">
           
           <!-- Colonna Sinistra - Immagini -->
-          <nz-col [nzXs]="24" [nzMd]="14">
+          <nz-col [nzXs]="24" [nzLg]="14">
             
-            <!-- Carousel Immagini -->
+            <!-- Carousel Immagini con Controlli -->
             <nz-card class="image-card">
-              <nz-carousel nzAutoPlay [nzEffect]="'fade'">
-                <div nz-carousel-content *ngFor="let img of images">
+              <nz-carousel 
+                [nzEffect]="'fade'"
+                [nzAutoPlay]="false"
+                [nzDots]="true"
+                [nzEnableSwipe]="true"
+                nzDotPosition="bottom">
+                <div nz-carousel-content *ngFor="let img of images; let i = index">
                   <div class="carousel-image">
-                    <img [src]="img" [alt]="auto.marca + ' ' + auto.modello" />
+                    <img 
+                      [src]="img" 
+                      [alt]="auto.marca + ' ' + auto.modello + ' - Immagine ' + (i + 1)" />
                   </div>
                 </div>
               </nz-carousel>
+              
+              <!-- Contatore immagini -->
+              <div class="image-counter" *ngIf="images.length > 1">
+                <span nz-icon nzType="picture" nzTheme="outline"></span>
+                {{ images.length }} foto
+              </div>
             </nz-card>
 
-            <!-- Descrizione -->
-            <nz-card nzTitle="Descrizione" style="margin-top: 24px;">
-              <p *ngIf="descrizioneVetrina; else defaultDesc" style="white-space: pre-wrap;">
-                {{ descrizioneVetrina }}
-              </p>
-              <ng-template #defaultDesc>
-                <p>
-                  <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni.
+            <!-- Descrizione - Visibile su Desktop -->
+            <nz-card class="description-card desktop-only">
+              <h3 class="section-title">
+                <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                Descrizione
+              </h3>
+              <div class="description-content">
+                <p *ngIf="descrizioneVetrina; else defaultDesc">
+                  {{ descrizioneVetrina }}
                 </p>
-              </ng-template>
+                <ng-template #defaultDesc>
+                  <p>
+                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni, 
+                    pronta per essere guidata. Veicolo revisionato e certificato.
+                  </p>
+                </ng-template>
+              </div>
             </nz-card>
 
           </nz-col>
 
           <!-- Colonna Destra - Info e Azioni -->
-          <nz-col [nzXs]="24" [nzMd]="10">
+          <nz-col [nzXs]="24" [nzLg]="10">
             
             <!-- Prezzo -->
             <nz-card class="price-card">
               <div class="price-section">
-                <span class="price-label">Prezzo</span>
+                <span class="price-label">Prezzo di vendita</span>
                 <div class="price-value">
-                  {{ getPrezzoVendita() | currency:'EUR':'symbol':'1.0-0':'it_IT' }}
+                  {{ getPrezzoVendita() | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
                 </div>
                 <span class="price-subtitle">IVA inclusa</span>
               </div>
             </nz-card>
 
             <!-- Dettagli Tecnici -->
-            <nz-card nzTitle="Dettagli Veicolo" style="margin-top: 16px;">
-              <nz-descriptions [nzColumn]="1" nzBordered nzSize="small">
+            <nz-card class="details-card">
+              <h3 class="section-title">
+                <span nz-icon nzType="car" nzTheme="outline"></span>
+                Dettagli Veicolo
+              </h3>
+              
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Marca</span>
+                  <span class="detail-value">{{ auto.marca }}</span>
+                </div>
                 
-                <nz-descriptions-item nzTitle="Marca">
-                  <strong>{{ auto.marca }}</strong>
-                </nz-descriptions-item>
-
-                <nz-descriptions-item nzTitle="Modello">
-                  <strong>{{ auto.modello }}</strong>
-                </nz-descriptions-item>
-
-                <nz-descriptions-item nzTitle="Anno Immatricolazione">
-                  {{ auto.annoImmatricolazione }}
-                </nz-descriptions-item>
-
-                <nz-descriptions-item nzTitle="Tipo Carburante">
-                  {{ auto.carburante }}
-                </nz-descriptions-item>
-
-                <nz-descriptions-item nzTitle="Chilometri Percorsi">
-                  {{ auto.chilometraggio | number:'1.0-0':'it-IT' }} Km
-                </nz-descriptions-item>
-
-              </nz-descriptions>
+                <div class="detail-item">
+                  <span class="detail-label">Modello</span>
+                  <span class="detail-value">{{ auto.modello }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Anno</span>
+                  <span class="detail-value">{{ auto.annoImmatricolazione }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Carburante</span>
+                  <span class="detail-value">{{ auto.carburante }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Chilometri</span>
+                  <span class="detail-value">{{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Cambio</span>
+                  <span class="detail-value">{{ auto.tipoCambio }}</span>
+                </div>
+              </div>
             </nz-card>
 
-            <!-- Azioni -->
-            <nz-card style="margin-top: 16px;">
-              <div class="actions-section">
+            <!-- Descrizione - Visibile su Mobile -->
+            <nz-card class="description-card mobile-only">
+              <h3 class="section-title">
+                <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                Descrizione
+              </h3>
+              <div class="description-content">
+                <p *ngIf="descrizioneVetrina; else defaultDescMobile">
+                  {{ descrizioneVetrina }}
+                </p>
+                <ng-template #defaultDescMobile>
+                  <p>
+                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni, 
+                    pronta per essere guidata. Veicolo revisionato e certificato.
+                  </p>
+                </ng-template>
+              </div>
+            </nz-card>
+
+            <!-- Azioni di Contatto -->
+            <nz-card class="actions-card">
+              <h3 class="section-title">
+                <span nz-icon nzType="phone" nzTheme="outline"></span>
+                Contattaci
+              </h3>
+              
+              <div class="contact-info-box">
+                <p class="contact-message">
+                  Sei interessato a questo veicolo? Chiamaci o scrivici su WhatsApp!
+                </p>
+              </div>
+              
+              <div class="actions-buttons">
                 <button 
                   nz-button 
-                  nzType="primary" 
+                  nzType="default" 
                   nzSize="large" 
                   nzBlock
-                  (click)="apriModalContatto()"
-                  class="btn-contatta">
-                  <span nz-icon nzType="mail" nzTheme="outline"></span>
-                  Richiedi Informazioni
+                  class="btn-phone"
+                  (click)="chiamaOra()">
+                  <span nz-icon nzType="phone" nzTheme="fill"></span>
+                  Chiama ora
                 </button>
-
-                <nz-divider nzText="oppure"></nz-divider>
-
-                <nz-row [nzGutter]="8">
-                  <nz-col [nzSpan]="12">
-                    <button 
-                      nz-button 
-                      nzType="default" 
-                      nzSize="large" 
-                      nzBlock
-                      (click)="chiamaOra()">
-                      <span nz-icon nzType="phone" nzTheme="outline"></span>
-                      Chiama
-                    </button>
-                  </nz-col>
-                  <nz-col [nzSpan]="12">
-                    <button 
-                      nz-button 
-                      nzType="default" 
-                      nzSize="large" 
-                      nzBlock
-                      class="btn-whatsapp"
-                      (click)="inviaWhatsApp()">
-                      <span nz-icon nzType="message" nzTheme="outline"></span>
-                      WhatsApp
-                    </button>
-                  </nz-col>
-                </nz-row>
+                
+                <button 
+                  nz-button 
+                  nzType="primary"
+                  nzSize="large" 
+                  nzBlock
+                  class="btn-whatsapp"
+                  (click)="inviaWhatsApp()">
+                  <span nz-icon nzType="message" nzTheme="fill"></span>
+                  WhatsApp
+                </button>
+              </div>
+              
+              <div class="contact-details">
+                <div class="contact-detail-item">
+                  <span nz-icon nzType="phone" nzTheme="outline"></span>
+                  <span>+39 334 196 6609</span>
+                </div>
+                <div class="contact-detail-item">
+                  <span nz-icon nzType="environment" nzTheme="outline"></span>
+                  <span>Porto Mantovano (MN)</span>
+                </div>
               </div>
             </nz-card>
 
@@ -171,74 +220,3 @@
   </nz-spin>
 
 </div>
-
-<!-- Modal Contatto -->
-<nz-modal
-  [(nzVisible)]="isModalContattoVisible"
-  nzTitle="Richiedi Informazioni"
-  (nzOnCancel)="chiudiModalContatto()"
-  [nzFooter]="null"
-  nzWidth="600px">
-  
-  <ng-container *nzModalContent>
-    <nz-alert
-      *ngIf="auto"
-      nzType="info"
-      [nzMessage]="'Richiesta per: ' + auto.marca + ' ' + auto.modello"
-      nzShowIcon
-      style="margin-bottom: 24px;">
-    </nz-alert>
-
-    <form nz-form [formGroup]="formContatto" (ngSubmit)="inviaRichiesta()">
-      
-      <nz-form-item>
-        <nz-form-label nzRequired>Nome e Cognome</nz-form-label>
-        <nz-form-control nzErrorTip="Inserisci il tuo nome">
-          <input nz-input formControlName="nome" placeholder="Mario Rossi" />
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-label nzRequired>Email</nz-form-label>
-        <nz-form-control nzErrorTip="Inserisci un'email valida">
-          <input nz-input type="email" formControlName="email" placeholder="mario.rossi@email.com" />
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-label nzRequired>Telefono</nz-form-label>
-        <nz-form-control nzErrorTip="Inserisci il tuo numero di telefono">
-          <input nz-input formControlName="telefono" placeholder="+39 333 1234567" />
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-label nzRequired>Messaggio</nz-form-label>
-        <nz-form-control nzErrorTip="Inserisci un messaggio">
-          <textarea 
-            nz-input 
-            formControlName="messaggio" 
-            placeholder="Scrivi qui la tua richiesta..."
-            [nzAutosize]="{ minRows: 4, maxRows: 8 }">
-          </textarea>
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-control>
-          <button 
-            nz-button 
-            nzType="primary" 
-            type="submit"
-            nzBlock
-            [nzLoading]="sendingMessage"
-            [disabled]="!formContatto.valid || sendingMessage">
-            <span nz-icon nzType="send" nzTheme="outline"></span>
-            Invia Richiesta
-          </button>
-        </nz-form-control>
-      </nz-form-item>
-
-    </form>
-  </ng-container>
-</nz-modal>

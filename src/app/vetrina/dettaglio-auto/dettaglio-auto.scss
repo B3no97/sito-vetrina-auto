@@ -1,30 +1,48 @@
+// ===== VARIABILI =====
+$primary-color: #2c3e50;
+$accent-color: #1890ff;
+$success-color: #52c41a;
+$whatsapp-color: #25D366;
+$text-dark: #2c3e50;
+$text-normal: #595959;
+$text-light: #8c8c8d;
+$border-color: #e8e8e8;
+$bg-light: #f8f9fa;
+$white: #ffffff;
+$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
 // ===== CONTAINER =====
 .dettaglio-container {
   min-height: 100vh;
-  background: #f8f9fa;
+  background: $bg-light;
   padding-top: 0;
 }
 
 .container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 24px 32px 60px;
+  padding: 32px 24px 80px;
   
   @media (max-width: 768px) {
-    padding: 16px 16px 40px;
+    padding: 24px 16px 60px;
   }
 }
 
-// ===== CUSTOM PAGE HEADER (stile identico a main-header) =====
+// ===== CUSTOM PAGE HEADER =====
 .custom-page-header {
-  background: #ffffff;
-  padding: 0 32px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  border-bottom: 1px solid #e8e8e8;
-  width: 100%;
+  background: $white;
+  padding: 0 24px;
+  box-shadow: $shadow-sm;
+  border-bottom: 1px solid $border-color;
+  position: sticky;
+  top: 0;
+  z-index: 100;
   
   @media (max-width: 768px) {
     padding: 0 16px;
+    position: static;
   }
 }
 
@@ -35,11 +53,9 @@
   align-items: center;
   justify-content: space-between;
   height: 80px;
-  gap: 24px;
   
   @media (max-width: 768px) {
     height: 64px;
-    gap: 12px;
   }
 }
 
@@ -49,154 +65,201 @@
   gap: 16px;
   flex: 1;
   min-width: 0;
-  
-  @media (max-width: 768px) {
-    gap: 12px;
-  }
 }
 
 .back-button {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   padding: 0 !important;
   border-radius: 8px;
-  border: 1px solid #d9d9d9 !important;
-  background: white !important;
+  border: 1px solid $border-color !important;
+  background: $white !important;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.3s ease;
   
   &:hover {
-    background: #f5f5f5 !important;
-    border-color: #40a9ff !important;
+    background: $bg-light !important;
+    border-color: $accent-color !important;
+    transform: translateX(-2px);
     
     span[nz-icon] {
-      color: #40a9ff !important;
+      color: $accent-color !important;
     }
-  }
-  
-  &:active {
-    transform: scale(0.95);
   }
   
   span[nz-icon] {
-    font-size: 18px !important;
-    color: #595959 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    svg {
-      width: 18px !important;
-      height: 18px !important;
-    }
+    font-size: 20px !important;
+    color: $text-normal !important;
   }
   
   @media (max-width: 768px) {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    
-    span[nz-icon] {
-      font-size: 16px !important;
-      
-      svg {
-        width: 16px !important;
-        height: 16px !important;
-      }
-    }
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
   }
 }
 
 .header-title-section {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 0;
   flex: 1;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
+  min-width: 0;
 }
 
 .header-title {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
-  color: #2c3e50;
+  color: $text-dark;
   margin: 0;
-  line-height: 1;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   
   @media (max-width: 768px) {
-    font-size: 18px;
-  }
-}
-
-.header-subtitle {
-  font-size: 14px;
-  color: #7f8c8d;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  
-  @media (max-width: 768px) {
-    font-size: 12px;
-  }
-}
-
-.header-right {
-  flex-shrink: 0;
-  
-  @media (max-width: 576px) {
-    display: none;
-  }
-}
-
-.disponibile-tag {
-  font-size: 14px;
-  font-weight: 600;
-  padding: 6px 14px;
-  height: auto;
-  white-space: nowrap;
-  
-  span[nz-icon] {
-    margin-right: 6px;
-  }
-  
-  @media (max-width: 768px) {
-    font-size: 12px;
-    padding: 4px 10px;
+    font-size: 20px;
   }
 }
 
 // ===== CONTENT =====
 .content {
-  animation: fadeInUp 0.5s ease-out;
+  animation: fadeIn 0.4s ease-out;
 }
 
-// ===== IMAGE CARD =====
-.image-card {
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  border: 1px solid #f0f0f0;
+// ===== COMMON CARD STYLES =====
+::ng-deep .ant-card {
+  border-radius: 12px;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-sm;
   transition: all 0.3s ease;
   
   &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-shadow: $shadow-md;
   }
+  
+  .ant-card-body {
+    padding: 24px;
+    
+    @media (max-width: 768px) {
+      padding: 20px;
+    }
+  }
+}
+
+// ===== SECTION TITLES =====
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text-dark;
+  margin: 0 0 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  
+  span[nz-icon] {
+    font-size: 20px;
+    color: $accent-color;
+  }
+  
+  @media (max-width: 768px) {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+}
+
+// ===== IMAGE CARD & CAROUSEL =====
+.image-card {
+  margin-bottom: 24px;
+  overflow: hidden;
+  position: relative;
   
   ::ng-deep .ant-card-body {
     padding: 0;
+  }
+  
+  // Stili per il carousel
+  ::ng-deep .ant-carousel {
+    .slick-slider {
+      position: relative;
+    }
+    
+    // Dots indicator
+    .slick-dots {
+      bottom: 20px;
+      z-index: 10;
+      
+      li {
+        width: 12px;
+        height: 12px;
+        margin: 0 6px;
+        
+        button {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.5);
+          backdrop-filter: blur(4px);
+          transition: all 0.3s ease;
+        }
+        
+        &.slick-active button {
+          width: 32px;
+          border-radius: 6px;
+          background: $white;
+        }
+      }
+    }
+    
+    // Frecce di navigazione
+    .slick-arrow {
+      width: 48px;
+      height: 48px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      
+      &:hover {
+        background: $white;
+        transform: scale(1.1);
+      }
+      
+      &::before {
+        font-size: 24px;
+        color: $text-dark;
+        opacity: 1;
+      }
+      
+      @media (max-width: 768px) {
+        width: 40px;
+        height: 40px;
+        
+        &::before {
+          font-size: 20px;
+        }
+      }
+    }
+    
+    .slick-prev {
+      left: 20px;
+      
+      @media (max-width: 768px) {
+        left: 12px;
+      }
+    }
+    
+    .slick-next {
+      right: 20px;
+      
+      @media (max-width: 768px) {
+        right: 12px;
+      }
+    }
   }
 }
 
@@ -207,46 +270,64 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #fafafa;
+  background: $bg-light;
   
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: center;
     transition: transform 0.5s ease;
+  }
+  
+  @media (max-width: 1024px) {
+    height: 400px;
+  }
+  
+  @media (max-width: 768px) {
+    height: 300px;
   }
 }
 
-// ===== FEATURES LIST =====
-.features-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.feature-item {
+.image-counter {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  color: $white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #595959;
+  gap: 6px;
+  z-index: 10;
   
-  [nz-icon] {
-    font-size: 18px;
-    color: #8c8c8c;
+  span[nz-icon] {
+    font-size: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
+    font-size: 12px;
   }
 }
 
 // ===== PRICE CARD =====
 .price-card {
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  background: linear-gradient(135deg, #f8f9fa 0%, $white 100%);
+  border: 2px solid $border-color;
+  margin-bottom: 24px;
   
   ::ng-deep .ant-card-body {
     padding: 32px;
+    
+    @media (max-width: 768px) {
+      padding: 24px;
+    }
   }
 }
 
@@ -256,168 +337,235 @@
 
 .price-label {
   font-size: 14px;
-  color: #8c8c8c;
+  color: $text-light;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: 12px;
   display: block;
 }
 
 .price-value {
-  font-size: 48px;
-  font-weight: 700;
-  color: #2c3e50;
+  font-size: 52px;
+  font-weight: 800;
+  color: $primary-color;
   margin: 12px 0;
   line-height: 1;
+  letter-spacing: -1px;
+  
+  @media (max-width: 768px) {
+    font-size: 40px;
+  }
 }
 
 .price-subtitle {
-  font-size: 13px;
-  color: #8c8c8c;
+  font-size: 14px;
+  color: $text-light;
+  font-weight: 500;
 }
 
-// ===== ACTIONS SECTION =====
-.actions-section {
-  .btn-contatta {
-    height: 50px;
-    font-size: 16px;
-    font-weight: 600;
-    background: #2c3e50;
-    border: none;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    
-    &:hover {
-      background: #1890ff;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
-    }
-  }
+// ===== DETAILS CARD =====
+.details-card {
+  margin-bottom: 24px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
   
-  button[nz-button][nzType="default"] {
-    height: 50px;
-    font-size: 16px;
-    font-weight: 500;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    
-    &:hover {
-      transform: translateY(-2px);
-      border-color: #1890ff;
-      color: #1890ff;
-    }
-  }
-  
-  .btn-whatsapp {
-    color: #25D366;
-    border-color: #25D366;
-    
-    &:hover {
-      background: #25D366;
-      color: white;
-      border-color: #25D366;
-    }
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
 
-// ===== INFO ITEMS =====
-.info-item {
+.detail-item {
   display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: $bg-light;
+  border-radius: 8px;
+  transition: all 0.3s ease;
   
-  &:last-child {
-    border-bottom: none;
+  &:hover {
+    background: darken($bg-light, 2%);
+    transform: translateY(-2px);
+  }
+}
+
+.detail-label {
+  font-size: 13px;
+  color: $text-light;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 16px;
+  color: $text-dark;
+  font-weight: 600;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+}
+
+// ===== DESCRIPTION CARD =====
+.description-card {
+  margin-bottom: 24px;
+  
+  &.desktop-only {
+    @media (max-width: 991px) {
+      display: none;
+    }
   }
   
-  [nz-icon] {
-    font-size: 20px;
-    color: #1890ff;
-    flex-shrink: 0;
+  &.mobile-only {
+    display: none;
+    
+    @media (max-width: 991px) {
+      display: block;
+    }
   }
-  
-  strong {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    color: #262626;
-    margin-bottom: 4px;
-  }
-  
+}
+
+.description-content {
   p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: $text-normal;
     margin: 0;
-    font-size: 13px;
-    color: #8c8c8c;
+    white-space: pre-wrap;
+    
+    strong {
+      color: $text-dark;
+      font-weight: 600;
+    }
+  }
+}
+
+// ===== ACTIONS CARD =====
+.actions-card {
+  position: sticky;
+  top: 96px;
+  
+  @media (max-width: 991px) {
+    position: static;
+  }
+}
+
+.contact-info-box {
+  background: lighten($accent-color, 45%);
+  border-left: 4px solid $accent-color;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.contact-message {
+  font-size: 14px;
+  color: $text-normal;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.actions-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn-phone {
+  height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 2px solid $border-color;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    border-color: $accent-color;
+    color: $accent-color;
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+  
+  span[nz-icon] {
+    font-size: 18px;
+    margin-right: 8px;
+  }
+}
+
+.btn-whatsapp {
+  height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: $whatsapp-color;
+  border-color: $whatsapp-color;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: darken($whatsapp-color, 8%);
+    border-color: darken($whatsapp-color, 8%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+  }
+  
+  span[nz-icon] {
+    font-size: 18px;
+    margin-right: 8px;
+  }
+}
+
+.contact-details {
+  padding-top: 20px;
+  border-top: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: $text-normal;
+  
+  span[nz-icon] {
+    font-size: 16px;
+    color: $accent-color;
   }
 }
 
 // ===== ANIMATIONS =====
-@keyframes fadeInUp {
+@keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-// ===== RESPONSIVE =====
-@media (max-width: 768px) {
-  .carousel-image {
-    height: 300px;
-  }
-  
-  .price-value {
-    font-size: 36px;
-  }
-  
-  .features-list {
-    grid-template-columns: 1fr;
-  }
-  
-  .actions-section {
-    .btn-contatta,
-    button[nz-button] {
-      height: 45px;
-      font-size: 15px;
-    }
-  }
+// ===== LOADING STATE =====
+::ng-deep .ant-spin-container {
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-// ===== COMMON CARD STYLES =====
-::ng-deep .ant-card {
-  border-radius: 8px;
-  border: 1px solid #f0f0f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-// ===== DESCRIPTIONS STYLING =====
-::ng-deep {
-  .ant-descriptions-bordered .ant-descriptions-item-label {
-    background: #fafafa;
-    font-weight: 600;
-  }
+// ===== RESULT (404) =====
+::ng-deep .ant-result {
+  padding: 80px 32px;
   
-  .ant-descriptions-bordered .ant-descriptions-item-content {
-    background: white;
+  @media (max-width: 768px) {
+    padding: 60px 20px;
   }
-}
-
-// ===== MODAL STYLING =====
-::ng-deep {
-  .ant-modal-header {
-    border-radius: 8px 8px 0 0;
-  }
-  
-  .ant-modal-content {
-    border-radius: 8px;
-  }
-}
-
-// ===== SMOOTH TRANSITIONS =====
-* {
-  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
 }

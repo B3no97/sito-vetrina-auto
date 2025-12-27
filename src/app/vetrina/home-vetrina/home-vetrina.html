@@ -42,7 +42,7 @@
           </nz-select>
         </nz-col>
 
-        <nz-col [nzXs]="24" [nzSm]="24" [nzMd]="6">
+        <nz-col [nzXs]="24" [nzSm]="24" [nzMd]="6" *ngIf="searchText || selectedMarca">
           <button 
             nz-button 
             nzSize="large"

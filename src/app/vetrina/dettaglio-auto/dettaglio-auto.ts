@@ -69,12 +69,15 @@ export class DettaglioAutoComponent implements OnInit {
   
   // Form contatto
   formContatto: FormGroup;
-  isModalContattoVisible = false;
   sendingMessage = false;
 
-  // ✅ Immagini dalla galleria Supabase
+  // Immagini dalla galleria Supabase
   images: string[] = [];
   immaginePrincipale: string = '';
+  
+  // Configurazione carousel
+  carouselEffect: 'scrollx' | 'fade' = 'fade';
+  carouselAutoPlay = false;
 
   private readonly PLACEHOLDER_IMAGE = 'https://via.placeholder.com/800x600/f0f0f0/666666?text=Nessuna+Immagine';
 
@@ -100,16 +103,17 @@ export class DettaglioAutoComponent implements OnInit {
   async caricaDettaglio() {
     this.loading = true;
     try {
-      // ✅ Carica SOLO dati vetrina (endpoint pubblico)
+      // Carica dati vetrina (endpoint pubblico)
       const vetrina = await this.gestione.loadVetrinaByAuto(this.autoId);
       
       if (!vetrina) {
-        console.error('Dati vetrina non trovati');
+        console.error('❌ Dati vetrina non trovati');
+        this.auto = null;
         this.loading = false;
         return;
       }
 
-      // ✅ Crea oggetto Auto dai dati vetrina
+      // Crea oggetto Auto dai dati vetrina
       this.auto = {
         id: vetrina.autoId,
         marca: vetrina.marca || '',
@@ -123,25 +127,35 @@ export class DettaglioAutoComponent implements OnInit {
         stato: 'Disponibile'
       };
 
-      // ✅ Dati vetrina
+      // Dati vetrina
       this.prezzoVetrina = vetrina.prezzoVendita?.valueOf() || 0;
-      this.descrizioneVetrina = vetrina.descrizione;
+      this.descrizioneVetrina = vetrina.descrizione || '';
       this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
-      // ✅ Galleria immagini
+      // Galleria immagini - Gestione migliorata
       if (vetrina.immagini && vetrina.immagini.length > 0) {
+        // Ordina le immagini e crea array
         this.images = vetrina.immagini
           .sort((a, b) => (a.ordine || 0) - (b.ordine || 0))
-          .map(img => img.urlImmagine);
-      } else {
-        // Fallback: usa solo immagine principale
-        this.images = this.immaginePrincipale ? [this.immaginePrincipale] : [this.PLACEHOLDER_IMAGE];
+          .map(img => img.urlImmagine)
+          .filter(url => url && url.trim() !== ''); // Rimuove URL vuoti
+      }
+      
+      // Fallback se non ci sono immagini nella galleria
+      if (this.images.length === 0) {
+        if (this.immaginePrincipale) {
+          this.images = [this.immaginePrincipale];
+        } else {
+          this.images = [this.PLACEHOLDER_IMAGE];
+        }
       }
 
-      console.log('✅ Dettaglio caricato:', {
-        auto: this.auto.marca + ' ' + this.auto.modello,
+      // Log per debug
+      console.log('✅ Dettaglio auto caricato:', {
+        auto: `${this.auto.marca} ${this.auto.modello}`,
         prezzo: this.prezzoVetrina,
-        immagini: this.images.length
+        immagini: this.images.length,
+        descrizione: this.descrizioneVetrina ? 'Presente' : 'Assente'
       });
 
     } catch (error) {
@@ -154,20 +168,35 @@ export class DettaglioAutoComponent implements OnInit {
   }
 
   tornaIndietro() {
-    this.location.back();
+    // Torna alla pagina precedente o alla home se non c'è storico
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/home']);
+    }
   }
 
   getPrezzoVendita(): number {
     return this.prezzoVetrina;
   }
 
-  apriModalContatto() {
-    this.isModalContattoVisible = true;
+  // Azioni di contatto
+  chiamaOra() {
+    const telefono = '+393341966609';
+    window.location.href = `tel:${telefono}`;
   }
 
-  chiudiModalContatto() {
-    this.isModalContattoVisible = false;
-    this.formContatto.reset();
+  inviaWhatsApp() {
+    if (!this.auto) return;
+    
+    const telefono = '393341966609'; // Senza il +
+    const messaggio = encodeURIComponent(
+      `Ciao! Sono interessato/a a ${this.auto.marca} ${this.auto.modello} (${this.auto.annoImmatricolazione}). ` +
+      `Vorrei avere maggiori informazioni. Grazie!`
+    );
+    
+    // Apri WhatsApp in una nuova tab
+    window.open(`https://wa.me/${telefono}?text=${messaggio}`, '_blank');
   }
 
   async inviaRichiesta() {
@@ -180,33 +209,22 @@ export class DettaglioAutoComponent implements OnInit {
     try {
       const formValue = this.formContatto.value;
       
-      console.log('Richiesta contatto:', {
+      console.log('📧 Richiesta contatto:', {
         auto: this.auto,
         contatto: formValue
       });
 
-      // Simula invio (puoi implementare un endpoint backend per inviare email)
+      // TODO: Implementare endpoint backend per inviare email
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       this.message.success('Richiesta inviata con successo! Ti contatteremo presto.');
-      this.chiudiModalContatto();
+      this.formContatto.reset();
+      
     } catch (error) {
-      console.error('Errore invio richiesta:', error);
+      console.error('❌ Errore invio richiesta:', error);
       this.message.error('Errore durante l\'invio della richiesta');
     } finally {
       this.sendingMessage = false;
     }
-  }
-
-  chiamaOra() {
-    window.location.href = 'tel:+393123456789';
-  }
-
-  inviaWhatsApp() {
-    if (!this.auto) return;
-    const messaggio = encodeURIComponent(
-      `Ciao, sono interessato a ${this.auto.marca} ${this.auto.modello}`
-    );
-    window.open(`https://wa.me/393123456789?text=${messaggio}`, '_blank');
   }
 }
