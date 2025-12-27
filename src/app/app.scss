@@ -188,107 +188,186 @@
   }
 }
 
-// ========== CONTATTI MOBILE - ICONE SEMPRE VISIBILI ==========
-.mobile-contact-icons {
+// ========== BOTTONI FLOATING MOBILE CON MENU ESPANDIBILE ==========
+.floating-contacts {
   display: none;
-  align-items: center;
-  gap: 8px;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
 
   @media (max-width: 992px) {
-    display: flex;
+    display: block;
+  }
+
+  @media (max-width: 576px) {
+    bottom: 16px;
+    right: 16px;
   }
 }
 
-.mobile-icon-btn {
+.floating-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: #f8f9fa;
+  background: #ffffff;
   color: #2c3e50;
   text-decoration: none;
-  transition: all 0.3s ease;
-  border: 1px solid #e8e8e8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  border: 2px solid transparent;
+  cursor: pointer;
 
   &:active {
     transform: scale(0.95);
   }
 
+  &:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
   i {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   @media (max-width: 576px) {
-    width: 40px;
-    height: 40px;
+    width: 52px;
+    height: 52px;
 
     i {
-      font-size: 18px;
+      font-size: 22px;
     }
   }
 }
 
-.mobile-brand-icon {
-  width: 20px;
-  height: 20px;
+.floating-icon {
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 
   @media (max-width: 576px) {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
   }
 }
 
-// Hover states per mobile icons
-.mobile-icon-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+// Bottone principale WhatsApp (sempre visibile)
+.floating-main {
+  margin-bottom: 12px;
 }
 
-.mobile-whatsapp {
-  &:hover {
-    background: #25D366;
-    border-color: #25D366;
-    
-    .mobile-brand-icon {
-      color: white;
-    }
-  }
+.floating-whatsapp {
+  background: #25D366;
+  border-color: #25D366;
   
-  .mobile-brand-icon {
-    color: #25D366;
+  .floating-icon {
+    color: white;
+  }
+
+  &:hover {
+    background: #128C7E;
+    border-color: #128C7E;
   }
 }
 
-.mobile-facebook {
-  &:hover {
-    background: #1877F2;
-    border-color: #1877F2;
-    
-    .mobile-brand-icon {
-      color: white;
-    }
-  }
+// Bottone toggle (+ icon)
+.floating-toggle {
+  background: #2c3e50;
+  margin-bottom: 12px;
   
-  .mobile-brand-icon {
-    color: #1877F2;
+  i {
+    color: white;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover {
+    background: #1a252f;
   }
 }
 
-.mobile-instagram {
-  &:hover {
-    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    border-color: #e1306c;
-    
-    .mobile-brand-icon {
-      color: white;
-    }
+// Menu espandibile
+.floating-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.3s ease;
+
+  &.open {
+    max-height: 300px;
+    opacity: 1;
   }
+
+  @media (max-width: 576px) {
+    gap: 10px;
+  }
+}
+
+// Bottoni secondari (nel menu)
+.floating-secondary {
+  transform: scale(0);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  .floating-menu.open & {
+    transform: scale(1);
+  }
+
+  // Stagger animation
+  &:nth-child(1) {
+    transition-delay: 0.05s;
+  }
+
+  &:nth-child(2) {
+    transition-delay: 0.1s;
+  }
+
+  &:nth-child(3) {
+    transition-delay: 0.15s;
+  }
+}
+
+.floating-phone {
+  background: #2c3e50;
   
-  .mobile-brand-icon {
-    color: #E1306C;
+  i {
+    color: white;
+  }
+
+  &:hover {
+    background: #1a252f;
+  }
+}
+
+.floating-facebook {
+  background: #1877F2;
+  border-color: #1877F2;
+  
+  .floating-icon {
+    color: white;
+  }
+
+  &:hover {
+    background: #0e5fc7;
+    border-color: #0e5fc7;
+  }
+}
+
+.floating-instagram {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-color: #e1306c;
+  
+  .floating-icon {
+    color: white;
+  }
+
+  &:hover {
+    background: linear-gradient(45deg, #d07e2c 0%, #c55a32 25%, #bd1f3a 50%, #b41d5c 75%, #a4127a 100%);
   }
 }
 

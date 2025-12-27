@@ -5,6 +5,8 @@ import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { SwUpdateService } from './services/sw-update.service';
+import { FacebookFill, InstagramFill } from '@ant-design/icons-angular/icons';
+
 
 @Component({
   selector: 'app-root',
@@ -31,4 +33,11 @@ export class App implements OnInit {
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
+  
+  floatingMenuOpen = false;
+
+  toggleFloatingMenu() {
+    this.floatingMenuOpen = !this.floatingMenuOpen;
+  }
+ 
 }
