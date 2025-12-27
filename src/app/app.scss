@@ -92,7 +92,7 @@
   }
 
   @media (max-width: 992px) {
-    display: none;
+    display: none; // Nascondi tutti i contatti desktop su mobile
   }
 }
 
@@ -146,6 +146,11 @@
       font-size: 22px;
       margin-bottom: 0;
     }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+    }
   }
 }
 
@@ -188,83 +193,69 @@
   }
 }
 
-// ========== BOTTONI FLOATING MOBILE CON MENU ESPANDIBILE ==========
-.floating-contacts {
-  display: none;
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
+// ========== BARRA CONTATTI MOBILE - SOLO TELEFONO E WHATSAPP ==========
+.mobile-contact-bar {
+  display: none; // Nascosto su desktop
+  align-items: center;
+  gap: 12px;
 
   @media (max-width: 992px) {
-    display: block;
-  }
-
-  @media (max-width: 576px) {
-    bottom: 16px;
-    right: 16px;
+    display: flex; // Visibile solo su mobile
   }
 }
 
-.floating-btn {
+.contact-bar-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #ffffff;
+  background: #f8f9fa;
   color: #2c3e50;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  border: 2px solid transparent;
-  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid #e8e8e8;
 
   &:active {
     transform: scale(0.95);
   }
 
   &:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   }
 
   i {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   @media (max-width: 576px) {
-    width: 52px;
-    height: 52px;
+    width: 40px;
+    height: 40px;
 
     i {
-      font-size: 22px;
+      font-size: 18px;
     }
   }
 }
 
-.floating-icon {
-  width: 24px;
-  height: 24px;
+.contact-bar-icon {
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 
   @media (max-width: 576px) {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
   }
 }
 
-// Bottone principale WhatsApp (sempre visibile)
-.floating-main {
-  margin-bottom: 12px;
-}
-
-.floating-whatsapp {
+.contact-bar-whatsapp {
   background: #25D366;
   border-color: #25D366;
   
-  .floating-icon {
+  .contact-bar-icon {
     color: white;
   }
 
@@ -274,100 +265,69 @@
   }
 }
 
-// Bottone toggle (+ icon)
-.floating-toggle {
-  background: #2c3e50;
-  margin-bottom: 12px;
+// ========== FOOTER SOCIAL (SOLO MOBILE) ==========
+.footer-social {
+  display: none; // Nascosto su desktop
   
-  i {
-    color: white;
-    transition: transform 0.3s ease;
-  }
-
-  &:hover {
-    background: #1a252f;
+  @media (max-width: 992px) {
+    display: flex; // Visibile solo su mobile
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
   }
 }
 
-// Menu espandibile
-.floating-menu {
+.footer-social-btn {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
   transition: all 0.3s ease;
-
-  &.open {
-    max-height: 300px;
-    opacity: 1;
-  }
-
-  @media (max-width: 576px) {
-    gap: 10px;
-  }
-}
-
-// Bottoni secondari (nel menu)
-.floating-secondary {
-  transform: scale(0);
-  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-  .floating-menu.open & {
-    transform: scale(1);
-  }
-
-  // Stagger animation
-  &:nth-child(1) {
-    transition-delay: 0.05s;
-  }
-
-  &:nth-child(2) {
-    transition-delay: 0.1s;
-  }
-
-  &:nth-child(3) {
-    transition-delay: 0.15s;
-  }
-}
-
-.floating-phone {
-  background: #2c3e50;
-  
-  i {
-    color: white;
-  }
+  border: 2px solid transparent;
 
   &:hover {
-    background: #1a252f;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
 
-.floating-facebook {
-  background: #1877F2;
-  border-color: #1877F2;
-  
-  .floating-icon {
-    color: white;
+.footer-social-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.footer-facebook {
+  &:hover {
+    background: #1877F2;
+    border-color: #1877F2;
   }
 
-  &:hover {
-    background: #0e5fc7;
-    border-color: #0e5fc7;
+  .footer-social-icon {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &:hover .footer-social-icon {
+    color: white;
   }
 }
 
-.floating-instagram {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  border-color: #e1306c;
-  
-  .floating-icon {
-    color: white;
+.footer-instagram {
+  &:hover {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    border-color: #e1306c;
   }
 
-  &:hover {
-    background: linear-gradient(45deg, #d07e2c 0%, #c55a32 25%, #bd1f3a 50%, #b41d5c 75%, #a4127a 100%);
+  .footer-social-icon {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &:hover .footer-social-icon {
+    color: white;
   }
 }
 
