@@ -16,6 +16,9 @@ $shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
 $shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
 $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
+$transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
 // =====================
 // CONTAINER
 // =====================
@@ -29,7 +32,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // =====================
 .detail-header {
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-  border-bottom: 1px solid;
+  border-bottom: 1px solid rgba(24, 144, 255, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(8px);
 }
 
 .detail-header-content {
@@ -44,22 +51,29 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 .back-link {
   width: 40px;
   height: 40px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: 0.3s;
+  transition: $transition-base;
+  box-shadow: $shadow-sm;
 
   &:hover {
-    transform: translateX(-3px);
+    transform: translateX(-4px) scale(1.05);
     background: $white;
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    transform: translateX(-4px) scale(0.98);
   }
 
   span[nz-icon] {
     font-size: 20px;
     color: $text-dark;
+    transition: $transition-fast;
   }
 }
 
@@ -67,13 +81,15 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   font-size: 28px;
   font-weight: 700;
   color: $text-dark;
+  margin: 0;
+  letter-spacing: -0.5px;
 }
 
 // =====================
 // GENERIC CONTENT
 // =====================
 .content {
-  animation: fadeIn 0.4s ease;
+  animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .container {
@@ -86,17 +102,34 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // CARD BASE
 // =====================
 ::ng-deep .ant-card {
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid $border-color;
   box-shadow: $shadow-sm;
-  transition: 0.3s;
+  transition: $transition-base;
+  overflow: hidden;
 
   &:hover {
     box-shadow: $shadow-md;
+    transform: translateY(-2px);
   }
 
   .ant-card-body {
     padding: 24px;
+  }
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text-dark;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  span[nz-icon] {
+    font-size: 20px;
+    color: $accent-color;
   }
 }
 
@@ -105,37 +138,83 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // =====================
 .image-card {
   margin-bottom: 24px;
+  position: relative;
 
   ::ng-deep .ant-card-body {
     padding: 0;
+  }
+
+  ::ng-deep .ant-carousel .slick-dots {
+    bottom: 16px;
+
+    li button {
+      background: rgba(255, 255, 255, 0.5);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transition: $transition-fast;
+    }
+
+    li.slick-active button {
+      background: $white;
+      width: 24px;
+      border-radius: 5px;
+    }
   }
 }
 
 .carousel-image {
   height: 480px;
-  background: $bg-light;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   display: flex;
   justify-content: center;
   align-items: center;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 30% 50%, rgba(24, 144, 255, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
 
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    &:hover {
+      transform: scale(1.02);
+    }
   }
 }
 
 .image-counter {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 20px;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  color: $white;
+  padding: 8px 16px;
+  border-radius: 24px;
   font-size: 13px;
+  font-weight: 600;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+  box-shadow: $shadow-md;
+
+  span[nz-icon] {
+    font-size: 16px;
+  }
 }
 
 // =====================
@@ -143,6 +222,17 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // =====================
 .price-card {
   margin-bottom: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+
+  ::ng-deep .ant-card-body {
+    padding: 32px 24px;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(102, 126, 234, 0.3);
+  }
 }
 
 .price-section {
@@ -150,20 +240,30 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .price-label {
-  font-size: 14px;
-  color: $text-light;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
   text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
 }
 
 .price-value {
-  font-size: 46px;
+  font-size: 48px;
   font-weight: 800;
-  color: $primary-color;
+  color: $white;
+  line-height: 1;
+  margin: 12px 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  letter-spacing: -1px;
 }
 
 .price-subtitle {
   font-size: 14px;
-  color: $text-light;
+  color: rgba(255, 255, 255, 0.75);
+  display: block;
+  margin-top: 8px;
 }
 
 // =====================
@@ -176,32 +276,39 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 
 .detail-item {
   display: flex;
-  flex-direction: column;  // etichetta sopra, valore sotto
-  gap: 6px;
-
+  flex-direction: column;
+  gap: 8px;
   background: $bg-light;
-  padding: 16px;
-  border-radius: 8px;
-  transition: 0.3s;
+  padding: 18px;
+  border-radius: 12px;
+  transition: $transition-base;
+  border: 2px solid transparent;
 
   &:hover {
-    background: darken($bg-light, 2%);
+    background: $white;
+    border-color: lighten($accent-color, 35%);
+    transform: translateY(-2px);
+    box-shadow: $shadow-sm;
   }
 
   .detail-label {
-    font-size: 13px;
+    font-size: 12px;
     color: $text-light;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
   }
 
   .detail-value {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: 700;
     color: $text-dark;
+    line-height: 1.3;
   }
 }
 
@@ -214,8 +321,21 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
 .description-content {
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.8;
   color: $text-normal;
+
+  p {
+    margin-bottom: 12px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: $text-dark;
+      font-weight: 600;
+    }
+  }
 }
 
 // =====================
@@ -223,15 +343,29 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // =====================
 .actions-card {
   position: sticky;
-  top: 24px;
+  top: 104px;
+  border: 2px solid $border-color;
+
+  &:hover {
+    border-color: lighten($accent-color, 30%);
+  }
 }
 
 .contact-info-box {
-  background: lighten($accent-color, 45%);
-  padding: 16px;
+  background: linear-gradient(135deg, lighten($accent-color, 47%) 0%, lighten($accent-color, 45%) 100%);
+  padding: 18px;
   border-left: 4px solid $accent-color;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 20px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  .contact-message {
+    margin: 0;
+    font-size: 14px;
+    color: darken($accent-color, 15%);
+    line-height: 1.6;
+    font-weight: 500;
+  }
 }
 
 .actions-buttons {
@@ -244,16 +378,49 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   border: 2px solid $border-color;
   height: 52px;
   font-weight: 600;
+  font-size: 15px;
+  transition: $transition-base;
+
+  &:hover {
+    border-color: $accent-color;
+    color: $accent-color;
+    background: lighten($accent-color, 48%);
+    transform: translateY(-2px);
+    box-shadow: $shadow-sm;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  span[nz-icon] {
+    font-size: 18px;
+  }
 }
 
 .btn-whatsapp {
-  background: $whatsapp-color;
+  background: linear-gradient(135deg, $whatsapp-color 0%, darken($whatsapp-color, 5%) 100%);
   border-color: $whatsapp-color;
-  color: white;
+  color: $white;
   height: 52px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: $transition-base;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
 
   &:hover {
-    background: darken($whatsapp-color, 8%);
+    background: linear-gradient(135deg, darken($whatsapp-color, 8%) 0%, darken($whatsapp-color, 12%) 100%);
+    border-color: darken($whatsapp-color, 8%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  span[nz-icon] {
+    font-size: 18px;
   }
 }
 
@@ -261,26 +428,70 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // RESPONSIVE
 // =====================
 @media (max-width: 768px) {
+  .detail-header-content {
+    padding: 16px 20px;
+  }
+
   .detail-title {
-    font-size: 22px;
+    font-size: 20px;
+  }
+
+  .back-link {
+    width: 36px;
+    height: 36px;
+
+    span[nz-icon] {
+      font-size: 18px;
+    }
   }
 
   .carousel-image {
-    height: 280px;
+    height: 300px;
+  }
+
+  .image-counter {
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    font-size: 12px;
   }
 
   .price-value {
-    font-size: 34px;
+    font-size: 38px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .actions-card {
     position: static;
   }
+
+  .section-title {
+    font-size: 16px;
+  }
+
+  .container {
+    padding: 20px 16px;
+  }
 }
 
 // =====================
-// ANIMAZIONE
+// ANIMAZIONI
 // =====================
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -293,7 +504,6 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 // =====================
 // VISIBILITÀ DESKTOP / MOBILE
 // =====================
-
 .desktop-only {
   display: block;
 }
@@ -310,4 +520,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   .mobile-only {
     display: block !important;
   }
+}
+
+// =====================
+// LOADING STATE
+// =====================
+::ng-deep .ant-spin-container {
+  min-height: 100vh;
 }
