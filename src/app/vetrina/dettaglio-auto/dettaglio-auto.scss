@@ -26,68 +26,77 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   padding: 32px 24px 80px;
   
   @media (max-width: 768px) {
-    padding: 24px 16px 60px;
+    padding: 16px 12px 60px;
   }
 }
 
-// ===== PAGE TITLE SECTION (sopra carosello) =====
-.page-title-section {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+// ===== DETAIL HEADER (Header con freccia back e titolo) =====
+.detail-header {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-bottom: 1px solid #90caf9;
+  margin-bottom: 24px;
   
   @media (max-width: 768px) {
     margin-bottom: 16px;
+  }
+}
+
+.detail-header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  @media (max-width: 768px) {
+    padding: 16px;
     gap: 12px;
   }
 }
 
-.back-button {
-  display: flex !important;
+.back-link {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 !important;
-  border-radius: 8px;
-  border: 1px solid $border-color !important;
-  background: $white !important;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
   cursor: pointer;
-  flex-shrink: 0;
   transition: all 0.3s ease;
-  box-shadow: $shadow-sm;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   
   &:hover {
-    background: $bg-light !important;
-    border-color: $accent-color !important;
-    transform: translateX(-2px);
-    box-shadow: $shadow-md;
+    background: $white;
+    transform: translateX(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     
     span[nz-icon] {
-      color: $accent-color !important;
+      color: $accent-color;
     }
   }
   
   span[nz-icon] {
-    font-size: 20px !important;
-    color: $text-normal !important;
+    font-size: 20px;
+    color: $text-dark;
+    transition: color 0.3s ease;
   }
   
   @media (max-width: 768px) {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
     
     span[nz-icon] {
-      font-size: 18px !important;
+      font-size: 18px;
     }
   }
 }
 
-.page-title {
-  font-size: 28px;
+.detail-title {
+  font-size: 32px;
   font-weight: 700;
   color: $text-dark;
   margin: 0;
@@ -124,7 +133,7 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     padding: 24px;
     
     @media (max-width: 768px) {
-      padding: 20px;
+      padding: 16px;
     }
   }
 }
@@ -158,6 +167,10 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   
   ::ng-deep .ant-card-body {
     padding: 0;
+  }
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
   }
   
   // Stili per il carousel
@@ -216,11 +229,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
       }
       
       @media (max-width: 768px) {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         
         &::before {
-          font-size: 20px;
+          font-size: 18px;
         }
       }
     }
@@ -229,7 +242,7 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
       left: 20px;
       
       @media (max-width: 768px) {
-        left: 12px;
+        left: 8px;
       }
     }
     
@@ -237,7 +250,7 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
       right: 20px;
       
       @media (max-width: 768px) {
-        right: 12px;
+        right: 8px;
       }
     }
   }
@@ -264,7 +277,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
   
   @media (max-width: 768px) {
-    height: 300px;
+    height: 280px;
+  }
+  
+  @media (max-width: 480px) {
+    height: 240px;
   }
 }
 
@@ -306,8 +323,12 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     padding: 32px;
     
     @media (max-width: 768px) {
-      padding: 24px;
+      padding: 20px;
     }
+  }
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
   }
 }
 
@@ -323,6 +344,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   font-weight: 600;
   margin-bottom: 12px;
   display: block;
+  
+  @media (max-width: 768px) {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
 }
 
 .price-value {
@@ -334,7 +360,8 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   letter-spacing: -1px;
   
   @media (max-width: 768px) {
-    font-size: 40px;
+    font-size: 36px;
+    margin: 8px 0;
   }
 }
 
@@ -342,11 +369,19 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   font-size: 14px;
   color: $text-light;
   font-weight: 500;
+  
+  @media (max-width: 768px) {
+    font-size: 12px;
+  }
 }
 
 // ===== DETAILS CARD =====
 .details-card {
   margin-bottom: 24px;
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
+  }
 }
 
 .detail-grid {
@@ -373,6 +408,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     background: darken($bg-light, 2%);
     transform: translateY(-2px);
   }
+  
+  @media (max-width: 768px) {
+    padding: 12px;
+    gap: 4px;
+  }
 }
 
 .detail-label {
@@ -381,6 +421,10 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  
+  @media (max-width: 768px) {
+    font-size: 11px;
+  }
 }
 
 .detail-value {
@@ -389,7 +433,7 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   font-weight: 600;
   
   @media (max-width: 768px) {
-    font-size: 15px;
+    font-size: 14px;
   }
 }
 
@@ -409,6 +453,10 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     @media (max-width: 991px) {
       display: block;
     }
+  }
+  
+  @media (max-width: 768px) {
+    margin-bottom: 16px;
   }
 }
 
@@ -441,6 +489,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   padding: 16px;
   border-radius: 8px;
   margin-bottom: 20px;
+  
+  @media (max-width: 768px) {
+    padding: 12px;
+    margin-bottom: 16px;
+  }
 }
 
 .contact-message {
@@ -448,6 +501,10 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   color: $text-normal;
   margin: 0;
   line-height: 1.6;
+  
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
 }
 
 .actions-buttons {
@@ -455,6 +512,11 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   flex-direction: column;
   gap: 12px;
   margin-bottom: 20px;
+  
+  @media (max-width: 768px) {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
 }
 
 .btn-phone {
@@ -475,6 +537,16 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   span[nz-icon] {
     font-size: 18px;
     margin-right: 8px;
+  }
+  
+  @media (max-width: 768px) {
+    height: 48px;
+    font-size: 15px;
+    
+    span[nz-icon] {
+      font-size: 16px;
+      margin-right: 6px;
+    }
   }
 }
 
@@ -497,6 +569,16 @@ $shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   span[nz-icon] {
     font-size: 18px;
     margin-right: 8px;
+  }
+  
+  @media (max-width: 768px) {
+    height: 48px;
+    font-size: 15px;
+    
+    span[nz-icon] {
+      font-size: 16px;
+      margin-right: 6px;
+    }
   }
 }
 

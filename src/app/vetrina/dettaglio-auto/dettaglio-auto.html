@@ -17,25 +17,23 @@
 
     <!-- Contenuto -->
     <div *ngIf="auto && !loading" class="content">
+      
+      <!-- Header con Back e Titolo -->
+      <div class="detail-header">
+        <div class="detail-header-content">
+          <div class="back-link" (click)="tornaIndietro()">
+            <span nz-icon nzType="left" nzTheme="outline"></span>
+          </div>
+          <h1 class="detail-title">{{ auto.marca }} {{ auto.modello }}</h1>
+        </div>
+      </div>
+      
       <div class="container">
         
         <nz-row [nzGutter]="[24, 24]">
           
           <!-- Colonna Sinistra - Immagini -->
           <nz-col [nzXs]="24" [nzLg]="14">
-            
-            <!-- Header con Back Button e Titolo (sopra il carosello) -->
-            <div class="page-title-section">
-              <button 
-                nz-button 
-                nzType="default" 
-                class="back-button"
-                (click)="tornaIndietro()">
-                <span nz-icon nzType="left" nzTheme="outline"></span>
-              </button>
-              
-              <h1 class="page-title">{{ auto.marca }} {{ auto.modello }}</h1>
-            </div>
             
             <!-- Carousel Immagini con Controlli -->
             <nz-card class="image-card">
