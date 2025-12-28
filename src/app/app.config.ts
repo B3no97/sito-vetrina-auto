@@ -18,7 +18,11 @@ import {
   SearchOutline,
   CarOutline,
   RedoOutline,
-  ArrowRightOutline
+  ArrowRightOutline,
+  LeftOutline,
+  FileTextOutline,
+  PhoneOutline,
+  PictureOutline
 } from '@ant-design/icons-angular/icons';
 
 registerLocaleData(it);
@@ -33,7 +37,11 @@ const icons = [
   SearchOutline,
   CarOutline,
   RedoOutline,
-  ArrowRightOutline
+  ArrowRightOutline,
+  LeftOutline,
+  FileTextOutline,
+  PhoneOutline,
+  PictureOutline
 ];
 
 export const appConfig: ApplicationConfig = {
