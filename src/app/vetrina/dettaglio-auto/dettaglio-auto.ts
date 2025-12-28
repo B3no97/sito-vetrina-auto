@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ViewChild } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GestioneService, Auto } from '../../services/gestione.service';
@@ -12,7 +12,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
-import { NzCarouselModule } from 'ng-zorro-antd/carousel';
+import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel'; // ✅ Import corretto
 import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzPageHeaderModule } from 'ng-zorro-antd/page-header';
 import { NzResultModule } from 'ng-zorro-antd/result';
@@ -38,7 +38,7 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
     NzDescriptionsModule,
     NzDividerModule,
     NzSpinModule,
-    NzCarouselModule,
+    NzCarouselModule, // ✅ Solo il modulo
     NzStatisticModule,
     NzPageHeaderModule,
     NzResultModule,
@@ -46,11 +46,16 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
     NzFormModule,
     NzInputModule,
     NzAlertModule
+    // ❌ RIMUOVI: NzCarouselComponent e ViewChild dagli imports
   ],
   templateUrl: './dettaglio-auto.html',
   styleUrls: ['./dettaglio-auto.scss']
 })
 export class DettaglioAutoComponent implements OnInit {
+
+  // ✅ ViewChild corretto
+  @ViewChild('carousel', { static: false })
+  carousel!: NzCarouselComponent;
 
   private gestione = inject(GestioneService);
   private route = inject(ActivatedRoute);
@@ -77,7 +82,7 @@ export class DettaglioAutoComponent implements OnInit {
   immaginePrincipale: string = '';
   
   // Configurazione carousel
-  carouselEffect: 'scrollx' | 'fade' = 'fade';
+  carouselEffect: 'scrollx' | 'fade' = 'scrollx'; // ✅ Usa scrollx per frecce
   carouselAutoPlay = false;
 
   private readonly PLACEHOLDER_IMAGE = 'https://via.placeholder.com/800x600/f0f0f0/666666?text=Nessuna+Immagine';
@@ -89,6 +94,15 @@ export class DettaglioAutoComponent implements OnInit {
       telefono: ['', Validators.required],
       messaggio: ['', Validators.required]
     });
+  }
+
+  // ✅ Metodi per le frecce
+  nextSlide(): void {
+    this.carousel?.next();
+  }
+
+  prevSlide(): void {
+    this.carousel?.pre();
   }
 
   ngOnInit() {
@@ -104,7 +118,6 @@ export class DettaglioAutoComponent implements OnInit {
   async caricaDettaglio() {
     this.loading = true;
     try {
-      // Carica dati vetrina (endpoint pubblico)
       const vetrina = await this.gestione.loadVetrinaByAuto(this.autoId);
       
       if (!vetrina) {
@@ -114,7 +127,6 @@ export class DettaglioAutoComponent implements OnInit {
         return;
       }
 
-      // Crea oggetto Auto dai dati vetrina
       this.auto = {
         id: vetrina.autoId,
         marca: vetrina.marca || '',
@@ -128,21 +140,17 @@ export class DettaglioAutoComponent implements OnInit {
         stato: 'Disponibile'
       };
 
-      // Dati vetrina
       this.prezzoVetrina = vetrina.prezzoVendita?.valueOf() || 0;
       this.descrizioneVetrina = vetrina.descrizione || '';
       this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
-      // Galleria immagini - Gestione migliorata
       if (vetrina.immagini && vetrina.immagini.length > 0) {
-        // Ordina le immagini e crea array
         this.images = vetrina.immagini
           .sort((a, b) => (a.ordine || 0) - (b.ordine || 0))
           .map(img => img.urlImmagine)
-          .filter(url => url && url.trim() !== ''); // Rimuove URL vuoti
+          .filter(url => url && url.trim() !== '');
       }
       
-      // Fallback se non ci sono immagini nella galleria
       if (this.images.length === 0) {
         if (this.immaginePrincipale) {
           this.images = [this.immaginePrincipale];
@@ -151,7 +159,6 @@ export class DettaglioAutoComponent implements OnInit {
         }
       }
 
-      // Log per debug
       console.log('✅ Dettaglio auto caricato:', {
         auto: `${this.auto.marca} ${this.auto.modello}`,
         prezzo: this.prezzoVetrina,
@@ -169,7 +176,6 @@ export class DettaglioAutoComponent implements OnInit {
   }
 
   tornaIndietro() {
-    // Torna alla pagina precedente o alla home se non c'è storico
     if (window.history.length > 1) {
       this.location.back();
     } else {
@@ -181,7 +187,6 @@ export class DettaglioAutoComponent implements OnInit {
     return this.prezzoVetrina;
   }
 
-  // Azioni di contatto
   chiamaOra() {
     const telefono = '+393341966609';
     window.location.href = `tel:${telefono}`;
@@ -190,13 +195,12 @@ export class DettaglioAutoComponent implements OnInit {
   inviaWhatsApp() {
     if (!this.auto) return;
     
-    const telefono = '393341966609'; // Senza il +
+    const telefono = '393341966609';
     const messaggio = encodeURIComponent(
       `Ciao! Sono interessato/a a ${this.auto.marca} ${this.auto.modello} (${this.auto.annoImmatricolazione}). ` +
       `Vorrei avere maggiori informazioni. Grazie!`
     );
     
-    // Apri WhatsApp in una nuova tab
     window.open(`https://wa.me/${telefono}?text=${messaggio}`, '_blank');
   }
 
@@ -215,7 +219,6 @@ export class DettaglioAutoComponent implements OnInit {
         contatto: formValue
       });
 
-      // TODO: Implementare endpoint backend per inviare email
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       this.message.success('Richiesta inviata con successo! Ti contatteremo presto.');

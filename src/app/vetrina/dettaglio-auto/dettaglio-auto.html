@@ -33,31 +33,46 @@
           <!-- COLONNA SINISTRA -->
           <nz-col [nzXs]="24" [nzLg]="14">
 
-            <!-- IMMAGINI -->
-            <nz-card class="image-card">
+          <!-- IMMAGINI -->
+          <nz-card class="image-card">
+            <div class="carousel-wrapper">
               <nz-carousel
-                *ngIf="images?.length"
-                [nzEffect]="'fade'"
-                [nzAutoPlay]="false"
+                #carousel
+                [nzEffect]="carouselEffect"
+                [nzAutoPlay]="carouselAutoPlay"
                 [nzDots]="true"
-                [nzEnableSwipe]="true"
-                nzDotPosition="bottom">
-
+                class="image-carousel">
                 <div nz-carousel-content *ngFor="let img of images; let i = index">
                   <div class="carousel-image">
-                    <img
-                      [src]="img"
-                      [alt]="auto.marca + ' ' + auto.modello + ' - Immagine ' + (i + 1)" />
+                    <img [src]="img" [alt]="auto?.marca + ' ' + auto?.modello + ' - Immagine ' + (i + 1)" />
                   </div>
                 </div>
               </nz-carousel>
 
+              <!-- FRECCE - Solo se ci sono più immagini -->
+              <button 
+                *ngIf="images.length > 1"
+                class="carousel-arrow left" 
+                (click)="prevSlide()"
+                type="button">
+                <span nz-icon nzType="left" nzTheme="outline"></span>
+              </button>
+
+              <button 
+                *ngIf="images.length > 1"
+                class="carousel-arrow right" 
+                (click)="nextSlide()"
+                type="button">
+                <span nz-icon nzType="right" nzTheme="outline"></span>
+              </button>
+
+              <!-- CONTATORE IMMAGINI -->
               <div class="image-counter" *ngIf="images?.length as count">
                 <span nz-icon nzType="picture" nzTheme="outline"></span>
                 {{ count }} foto
               </div>
-
-            </nz-card>
+            </div>
+          </nz-card>
 
             <!-- DESCRIZIONE DESKTOP -->
             <nz-card class="description-card desktop-only">
