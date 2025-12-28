@@ -23,6 +23,17 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 
+import { IconDefinition } from '@ant-design/icons-angular';
+import { 
+  LeftOutline, 
+  FileTextOutline, 
+  PhoneOutline, 
+  PictureOutline,
+  CarOutline,
+  MessageFill,
+  PhoneFill
+} from '@ant-design/icons-angular/icons';
+
 @Component({
   selector: 'app-dettaglio-auto',
   standalone: true,
@@ -51,6 +62,18 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
   styleUrls: ['./dettaglio-auto.scss']
 })
 export class DettaglioAutoComponent implements OnInit {
+
+   // 🔹 AGGIUNGI QUESTA PROPRIETÀ STATICA
+  private static icons: IconDefinition[] = [
+    LeftOutline,
+    FileTextOutline,
+    PhoneOutline,
+    PictureOutline,
+    CarOutline,
+    MessageFill,
+    PhoneFill
+  ];
+
   private gestione = inject(GestioneService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
