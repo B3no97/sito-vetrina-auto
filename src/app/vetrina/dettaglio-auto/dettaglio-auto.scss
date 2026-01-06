@@ -413,7 +413,8 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   gap: 16px;
 }
 
-.btn-phone {
+.btn-phone,
+.btn-email {
   border: 2px solid $primary-color;
   height: 52px;
   font-weight: 600;

@@ -192,6 +192,14 @@ export class DettaglioAutoComponent implements OnInit {
     window.location.href = `tel:${telefono}`;
   }
 
+  inviaEmail(): void {
+    const email = 'info@mc-auto.com'; 
+    const subject = 'Richiesta informazioni';
+    const body = '';
+    
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   inviaWhatsApp() {
     if (!this.auto) return;
     
