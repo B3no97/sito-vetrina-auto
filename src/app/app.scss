@@ -14,30 +14,40 @@
 // ========== HEADER ==========
 .main-header {
   background: #ffffff;
-  padding: 0 32px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 12px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   position: sticky;
   top: 0;
   z-index: 100;
   height: auto;
   line-height: normal;
   border-bottom: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
 
   @media (max-width: 768px) {
-    padding: 0 16px;
+    padding: 10px 0;
   }
 }
 
 .header-container {
   max-width: 1400px;
   margin: 0 auto;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
+  min-height: 70px;
+  gap: 20px;
+
+  @media (max-width: 992px) {
+    min-height: 65px;
+    gap: 16px;
+  }
 
   @media (max-width: 768px) {
-    height: 64px;
+    min-height: 60px;
+    padding: 0 16px;
+    gap: 12px;
   }
 }
 
@@ -45,76 +55,91 @@
 .logo {
   display: flex;
   align-items: center;
-
+  flex-shrink: 0;
+  
   a {
     display: flex;
     align-items: center;
     text-decoration: none;
     cursor: pointer;
-
+    
     img {
-      height: 56px;
+      height: 70px;
       width: auto;
+      max-width: 280px;
       object-fit: contain;
-      transition: transform 0.2s ease;
-
+      transition: all 0.2s ease;
+      display: block;
+      
       &:hover {
         transform: scale(1.02);
       }
-
+      
+      @media (max-width: 1200px) {
+        height: 65px;
+        max-width: 260px;
+      }
+      
+      @media (max-width: 992px) {
+        height: 60px;
+        max-width: 240px;
+      }
+      
       @media (max-width: 768px) {
-        height: 44px;
+        height: 55px;
+        max-width: 220px;
+      }
+      
+      @media (max-width: 480px) {
+        height: 48px;
+        max-width: 190px;
       }
     }
   }
 }
 
 .logo-text {
-  margin-left: 20px;
-  color: #2c3e50;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  
-  @media (max-width: 768px) {
-    font-size: 1.25rem;
-  }
+  display: none; // Nascosto perché già nel logo SVG
 }
 
 // ========== CONTATTI DESKTOP ==========
 .contact-info {
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 32px;
+  flex-shrink: 1; // Permette di ridursi se necessario
 
   @media (max-width: 1200px) {
-    gap: 24px;
+    gap: 20px;
   }
 
   @media (max-width: 992px) {
-    display: none; // Nascondi tutti i contatti desktop su mobile
+    display: none;
   }
 }
 
 .contact-item {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center; // Cambiato da flex-start a center
   gap: 2px;
   color: #2c3e50;
   text-decoration: none;
   transition: all 0.2s ease;
-  padding: 8px 12px;
-  border-radius: 6px;
-  min-width: 140px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  min-width: 150px;
+  flex-shrink: 0;
+  text-align: center; // Aggiunto per centrare il testo
 
   &:hover {
     background: #f8f9fa;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   }
 
   i {
-    font-size: 20px;
+    font-size: 22px;
     color: #2c3e50;
     margin-bottom: 4px;
   }
@@ -128,14 +153,14 @@
   }
 
   .contact-value {
-    font-size: 14px;
+    font-size: 15px;
     color: #2c3e50;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   @media (max-width: 1200px) {
     min-width: auto;
-    padding: 8px;
+    padding: 10px;
     
     .contact-label,
     .contact-value {
@@ -143,13 +168,13 @@
     }
 
     i {
-      font-size: 22px;
+      font-size: 24px;
       margin-bottom: 0;
     }
 
     .brand-icon {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
   }
 }
@@ -159,15 +184,14 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
-// Colori specifici per ogni brand (desktop)
 .contact-whatsapp {
   &:hover {
-    background: rgba(37, 211, 102, 0.1) !important;
+    background: rgba(37, 211, 102, 0.08) !important;
     
-    .brand-icon {
+    i, .brand-icon {
       color: #25D366;
     }
   }
@@ -175,9 +199,9 @@
 
 .contact-facebook {
   &:hover {
-    background: rgba(24, 119, 242, 0.1) !important;
+    background: rgba(24, 119, 242, 0.08) !important;
     
-    .brand-icon {
+    i, .brand-icon {
       color: #1877F2;
     }
   }
@@ -185,22 +209,22 @@
 
 .contact-instagram {
   &:hover {
-    background: rgba(225, 48, 108, 0.1) !important;
+    background: rgba(225, 48, 108, 0.08) !important;
     
-    .brand-icon {
+    i, .brand-icon {
       color: #E1306C;
     }
   }
 }
 
-// ========== BARRA CONTATTI MOBILE - SOLO TELEFONO E WHATSAPP ==========
+// ========== BARRA CONTATTI MOBILE ==========
 .mobile-contact-bar {
-  display: none; // Nascosto su desktop
+  display: none;
   align-items: center;
   gap: 12px;
 
   @media (max-width: 992px) {
-    display: flex; // Visibile solo su mobile
+    display: flex;
   }
 }
 
@@ -215,7 +239,8 @@
   color: #2c3e50;
   text-decoration: none;
   transition: all 0.3s ease;
-  border: 2px solid #e8e8e8;
+  border: 1px solid #e8e8e8;
+  flex-shrink: 0;
 
   &:active {
     transform: scale(0.95);
@@ -223,7 +248,8 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    background: #ffffff;
   }
 
   i {
@@ -231,11 +257,11 @@
   }
 
   @media (max-width: 576px) {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
 
     i {
-      font-size: 18px;
+      font-size: 19px;
     }
   }
 }
@@ -246,95 +272,26 @@
   flex-shrink: 0;
 
   @media (max-width: 576px) {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
   }
 }
 
 .contact-bar-whatsapp {
-  background: #25D366;
-  border-color: #25D366;
+  background: #f8f9fa;
+  border-color: #e8e8e8;
   
   .contact-bar-icon {
-    color: white;
+    color: #2c3e50;
   }
 
   &:hover {
-    background: #128C7E;
-    border-color: #128C7E;
-  }
-}
-
-// ========== FOOTER SOCIAL (SOLO MOBILE) ==========
-.footer-social {
-  display: none; // Nascosto su desktop
-  
-  @media (max-width: 992px) {
-    display: flex; // Visibile solo su mobile
-    align-items: center;
-    gap: 16px;
-    margin-top: 24px;
-  }
-}
-
-.footer-social-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  text-decoration: none;
-  transition: all 0.3s ease;
-  border: 2px solid transparent;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  }
-}
-
-.footer-social-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.footer-facebook {
-  &:hover {
-    background: #1877F2;
-    border-color: #1877F2;
-  }
-
-  .footer-social-icon {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  &:hover .footer-social-icon {
-    color: white;
-  }
-}
-
-.footer-instagram {
-  &:hover {
-    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    border-color: #e1306c;
-  }
-
-  .footer-social-icon {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  &:hover .footer-social-icon {
-    color: white;
-  }
-}
-
-// ========== RESPONSIVE ==========
-@media (min-width: 993px) and (max-width: 1200px) {
-  .contact-info {
-    gap: 16px;
+    background: #ffffff;
+    border-color: #25D366;
+    
+    .contact-bar-icon {
+      color: #25D366;
+    }
   }
 }
 
@@ -410,5 +367,72 @@
     .footer-details {
       font-size: 13px;
     }
+  }
+}
+
+// ========== FOOTER SOCIAL (SOLO MOBILE) ==========
+.footer-social {
+  display: none;
+  
+  @media (max-width: 992px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+}
+
+.footer-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.footer-social-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.footer-facebook {
+  &:hover {
+    background: #1877F2;
+    border-color: #1877F2;
+  }
+
+  .footer-social-icon {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &:hover .footer-social-icon {
+    color: white;
+  }
+}
+
+.footer-instagram {
+  &:hover {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    border-color: #e1306c;
+  }
+
+  .footer-social-icon {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &:hover .footer-social-icon {
+    color: white;
   }
 }
