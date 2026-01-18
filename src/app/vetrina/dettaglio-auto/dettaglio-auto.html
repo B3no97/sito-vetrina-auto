@@ -33,46 +33,56 @@
           <!-- COLONNA SINISTRA -->
           <nz-col [nzXs]="24" [nzLg]="14">
 
-          <!-- IMMAGINI -->
-          <nz-card class="image-card">
-            <div class="carousel-wrapper">
-              <nz-carousel
-                #carousel
-                [nzEffect]="carouselEffect"
-                [nzAutoPlay]="carouselAutoPlay"
-                [nzDots]="true"
-                class="image-carousel">
-                <div nz-carousel-content *ngFor="let img of images; let i = index">
-                  <div class="carousel-image">
-                    <img [src]="img" [alt]="auto?.marca + ' ' + auto?.modello + ' - Immagine ' + (i + 1)" />
+            <!-- IMMAGINI - ✅ OTTIMIZZATO -->
+            <nz-card class="image-card">
+              <div class="carousel-wrapper">
+                <nz-carousel
+                  #carousel
+                  [nzEffect]="carouselEffect"
+                  [nzAutoPlay]="carouselAutoPlay"
+                  [nzDots]="true"
+                  class="image-carousel">
+                  <div nz-carousel-content *ngFor="let img of imagesOptimized; let i = index">
+                    <div class="carousel-image">
+                      <img 
+                        [src]="img" 
+                        [srcset]="getImageSrcSet(images[i])"
+                        [alt]="auto?.marca + ' ' + auto?.modello + ' - Immagine ' + (i + 1)"
+                        [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                        decoding="async"
+                        sizes="(max-width: 768px) 100vw, 
+                               (max-width: 1200px) 60vw, 
+                               800px" />
+                    </div>
                   </div>
+                </nz-carousel>
+
+                <!-- FRECCE - Solo se ci sono più immagini -->
+                <button 
+                  *ngIf="imagesOptimized.length > 1"
+                  class="carousel-arrow left" 
+                  (click)="prevSlide()"
+                  type="button"
+                  aria-label="Immagine precedente">
+                  <span nz-icon nzType="left" nzTheme="outline"></span>
+                </button>
+
+                <button 
+                  *ngIf="imagesOptimized.length > 1"
+                  class="carousel-arrow right" 
+                  (click)="nextSlide()"
+                  type="button"
+                  aria-label="Immagine successiva">
+                  <span nz-icon nzType="right" nzTheme="outline"></span>
+                </button>
+
+                <!-- CONTATORE IMMAGINI -->
+                <div class="image-counter" *ngIf="imagesOptimized?.length as count">
+                  <span nz-icon nzType="picture" nzTheme="outline"></span>
+                  {{ count }} foto
                 </div>
-              </nz-carousel>
-
-              <!-- FRECCE - Solo se ci sono più immagini -->
-              <button 
-                *ngIf="images.length > 1"
-                class="carousel-arrow left" 
-                (click)="prevSlide()"
-                type="button">
-                <span nz-icon nzType="left" nzTheme="outline"></span>
-              </button>
-
-              <button 
-                *ngIf="images.length > 1"
-                class="carousel-arrow right" 
-                (click)="nextSlide()"
-                type="button">
-                <span nz-icon nzType="right" nzTheme="outline"></span>
-              </button>
-
-              <!-- CONTATORE IMMAGINI -->
-              <div class="image-counter" *ngIf="images?.length as count">
-                <span nz-icon nzType="picture" nzTheme="outline"></span>
-                {{ count }} foto
               </div>
-            </div>
-          </nz-card>
+            </nz-card>
 
             <!-- DESCRIZIONE DESKTOP -->
             <nz-card class="description-card desktop-only">
@@ -194,16 +204,16 @@
                   <span nz-icon nzType="phone" nzTheme="fill"></span>
                   Chiama ora
                 </button>
-                  <button
-                    type="button"
-                    nz-button
-                    nzType="default"
-                    nzSize="large"
-                    nzBlock
-                    class="btn-email"
-                    (click)="inviaEmail()">
-                    <span nz-icon nzType="mail" nzTheme="fill"></span>
-                    Invia Email
+                <button
+                  type="button"
+                  nz-button
+                  nzType="default"
+                  nzSize="large"
+                  nzBlock
+                  class="btn-email"
+                  (click)="inviaEmail()">
+                  <span nz-icon nzType="mail" nzTheme="fill"></span>
+                  Invia Email
                 </button>
                 <button
                   type="button"

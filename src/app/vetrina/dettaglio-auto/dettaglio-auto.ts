@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, HostListener } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GestioneService, Auto } from '../../services/gestione.service';
+import { ImageOptimizationService } from '../../services/image-optimization.service';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -12,7 +13,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
-import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel'; // ✅ Import corretto
+import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel';
 import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzPageHeaderModule } from 'ng-zorro-antd/page-header';
 import { NzResultModule } from 'ng-zorro-antd/result';
@@ -38,7 +39,7 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
     NzDescriptionsModule,
     NzDividerModule,
     NzSpinModule,
-    NzCarouselModule, // ✅ Solo il modulo
+    NzCarouselModule,
     NzStatisticModule,
     NzPageHeaderModule,
     NzResultModule,
@@ -46,14 +47,12 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
     NzFormModule,
     NzInputModule,
     NzAlertModule
-    // ❌ RIMUOVI: NzCarouselComponent e ViewChild dagli imports
   ],
   templateUrl: './dettaglio-auto.html',
   styleUrls: ['./dettaglio-auto.scss']
 })
 export class DettaglioAutoComponent implements OnInit {
 
-  // ✅ ViewChild corretto
   @ViewChild('carousel', { static: false })
   carousel!: NzCarouselComponent;
 
@@ -64,6 +63,7 @@ export class DettaglioAutoComponent implements OnInit {
   private modal = inject(NzModalService);
   private message = inject(NzMessageService);
   private fb = inject(FormBuilder);
+  private imageOptimizer = inject(ImageOptimizationService);
 
   auto: Auto | null = null;
   autoId: number = 0;
@@ -79,11 +79,15 @@ export class DettaglioAutoComponent implements OnInit {
 
   // Immagini dalla galleria Supabase
   images: string[] = [];
+  imagesOptimized: string[] = []; // ✅ Immagini ottimizzate
   immaginePrincipale: string = '';
   
   // Configurazione carousel
-  carouselEffect: 'scrollx' | 'fade' = 'scrollx'; // ✅ Usa scrollx per frecce
+  carouselEffect: 'scrollx' | 'fade' = 'scrollx';
   carouselAutoPlay = false;
+  
+  // Device detection
+  isMobile = false;
 
   private readonly PLACEHOLDER_IMAGE = 'https://via.placeholder.com/800x600/f0f0f0/666666?text=Nessuna+Immagine';
 
@@ -94,9 +98,20 @@ export class DettaglioAutoComponent implements OnInit {
       telefono: ['', Validators.required],
       messaggio: ['', Validators.required]
     });
+    
+    this.detectDevice();
   }
 
-  // ✅ Metodi per le frecce
+  @HostListener('window:resize')
+  onResize() {
+    this.detectDevice();
+    this.optimizeImages();
+  }
+
+  private detectDevice() {
+    this.isMobile = window.innerWidth < 768;
+  }
+
   nextSlide(): void {
     this.carousel?.next();
   }
@@ -159,20 +174,65 @@ export class DettaglioAutoComponent implements OnInit {
         }
       }
 
+      // ✅ Ottimizza immagini in base al device
+      this.optimizeImages();
+
+      // ✅ Preload prima immagine
+      if (this.imagesOptimized.length > 0) {
+        this.imageOptimizer.preloadImage(this.imagesOptimized[0]).catch(err => {
+          console.warn('⚠️ Preload fallito:', err);
+        });
+      }
+
       console.log('✅ Dettaglio auto caricato:', {
         auto: `${this.auto.marca} ${this.auto.modello}`,
         prezzo: this.prezzoVetrina,
         immagini: this.images.length,
+        ottimizzate: this.imagesOptimized.length,
         descrizione: this.descrizioneVetrina ? 'Presente' : 'Assente'
       });
 
     } catch (error) {
       console.error('❌ Errore caricamento dettaglio:', error);
       this.images = [this.PLACEHOLDER_IMAGE];
+      this.imagesOptimized = [this.PLACEHOLDER_IMAGE];
       this.auto = null;
     } finally {
       this.loading = false;
     }
+  }
+
+  /**
+   * ✅ Ottimizza immagini in base al dispositivo
+   */
+  private optimizeImages() {
+    if (this.images.length === 0) return;
+
+    this.imagesOptimized = this.images.map(url => {
+      if (url === this.PLACEHOLDER_IMAGE) return url;
+      
+      return this.isMobile 
+        ? this.imageOptimizer.getCarouselImageMobile(url)
+        : this.imageOptimizer.getCarouselImage(url);
+    });
+
+    console.log('🖼️ Immagini ottimizzate:', {
+      originali: this.images.length,
+      ottimizzate: this.imagesOptimized.length,
+      mobile: this.isMobile
+    });
+  }
+
+  /**
+   * ✅ Genera srcset per immagini responsive
+   */
+  getImageSrcSet(url: string): string {
+    if (url === this.PLACEHOLDER_IMAGE) return '';
+    
+    return this.imageOptimizer.generateSrcSet(
+      url,
+      this.isMobile ? [400, 600, 800] : [800, 1200, 1600]
+    );
   }
 
   tornaIndietro() {

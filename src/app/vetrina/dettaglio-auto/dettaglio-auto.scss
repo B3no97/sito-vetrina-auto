@@ -174,20 +174,47 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
 }
 
+// ✅ OTTIMIZZAZIONE IMMAGINI - Dettaglio Auto
 .carousel-image {
   height: 100%;
-  background: $bg-light;
+  background: linear-gradient(135deg, #fafafa 0%, #e8e8e8 100%);
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
   overflow: hidden;
+  
+  // Skeleton loader
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: shimmer 2s infinite;
+    z-index: 1;
+  }
 
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+    opacity: 0;
+    z-index: 2;
+    
+    // Progressive enhancement
+    &[loading="eager"],
+    &[loading="lazy"]:not([src=""]) {
+      opacity: 1;
+    }
     
     &:hover {
       transform: scale(1.03);
@@ -259,6 +286,26 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
 .carousel-arrow.right {
   right: 16px;
+}
+
+// =====================
+// ANIMAZIONE SHIMMER
+// =====================
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// =====================
+// OTTIMIZZAZIONI PERFORMANCE
+// =====================
+// Usa will-change per animazioni smooth
+.carousel-image img {
+  will-change: transform, opacity;
 }
 
 // =====================
@@ -471,6 +518,58 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 // =====================
+// RESPONSIVE IMAGES
+// =====================
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+// Ottimizzazione per dispositivi con connessione lenta
+@media (prefers-reduced-data: reduce) {
+  .carousel-image img {
+    image-rendering: auto;
+  }
+}
+
+// =====================
+// DARK MODE SUPPORT
+// =====================
+@media (prefers-color-scheme: dark) {
+  .carousel-image {
+    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  }
+}
+
+// =====================
+// PRINT STYLES
+// =====================
+@media print {
+  .carousel-image img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+// =====================
+// ACCESSIBILITÀ
+// =====================
+// Rispetta le preferenze di riduzione movimento
+@media (prefers-reduced-motion: reduce) {
+  .carousel-image img {
+    transition: none;
+    animation: none;
+  }
+  
+  @keyframes shimmer {
+    0%, 100% {
+      transform: translateX(0);
+    }
+  }
+}
+
+// =====================
 // RESPONSIVE
 // =====================
 @media (max-width: 768px) {
@@ -630,4 +729,15 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 // =====================
 ::ng-deep .ant-spin-container {
   min-height: 100vh;
+}
+
+// =====================
+// FALLBACK PER BROWSER LEGACY
+// =====================
+@supports not (object-fit: cover) {
+  .carousel-image img {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+  }
 }

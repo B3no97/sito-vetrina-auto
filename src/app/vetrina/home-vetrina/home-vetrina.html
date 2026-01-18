@@ -3,7 +3,6 @@
   <div class="container">
     <h2 class="page-title">La tua prossima auto ti aspetta</h2>
     <p class="page-subtitle">Un assortimento in continua evoluzione. Trova oggi il mezzo perfetto per le tue esigenze.</p>
-  
   </div>
 </div>
 
@@ -83,13 +82,20 @@
             [nzBordered]="false"
             [nzCover]="coverTemplate">
             
-            <!-- Cover Image -->
+            <!-- Cover Image - ✅ OTTIMIZZATO con srcset -->
             <ng-template #coverTemplate>
               <div class="auto-image-wrapper">
                 <img 
                   class="auto-image"
-                  [alt]="auto.marca + ' ' + auto.modello" 
-                  [src]="getImageUrl(auto)" />
+                  [alt]="auto.marca + ' ' + auto.modello"
+                  [src]="getImageUrl(auto)"
+                  [srcset]="getImageSrcSet(auto)"
+                  sizes="(max-width: 576px) 100vw, 
+                         (max-width: 768px) 50vw, 
+                         (max-width: 992px) 33vw, 
+                         400px"
+                  loading="lazy"
+                  decoding="async" />
               </div>
             </ng-template>
 
@@ -155,4 +161,3 @@
     </nz-spin>
   </div>
 </div>
-

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GestioneService, Auto } from '../../services/gestione.service';
+import { ImageOptimizationService } from '../../services/image-optimization.service';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -53,6 +54,7 @@ interface AutoConImmagine extends Auto {
 export class HomeVetrinaComponent implements OnInit {
   private gestione = inject(GestioneService);
   private router = inject(Router);
+  private imageOptimizer = inject(ImageOptimizationService);
 
   autoDisponibili: AutoConImmagine[] = [];
   autoFiltrate: AutoConImmagine[] = [];
@@ -86,15 +88,11 @@ export class HomeVetrinaComponent implements OnInit {
   async caricaAuto() {
     this.loading = true;
     try {
-      // ✅ IMPORTANTE: Carica SOLO auto in vetrina (endpoint pubblico)
-      // NON caricare gestione.loadAuto() perché richiederebbe autenticazione
       const autoInVetrina = await this.gestione.loadAutoInVetrina();
       
       console.log('📋 Auto in vetrina:', autoInVetrina);
       
-      // ✅ Mappa i dati dalla vetrina
       this.autoDisponibili = autoInVetrina.map(vetrina => {
-        // Crea oggetto Auto dai dati della vetrina
         const auto: AutoConImmagine = {
           id: vetrina.autoId,
           marca: vetrina.marca || '',
@@ -104,20 +102,18 @@ export class HomeVetrinaComponent implements OnInit {
           carburante: vetrina.alimentazione || '',
           chilometraggio: vetrina.chilometraggio || 0,
           tipoCambio: vetrina.tipoCambio || '',
-          dataAcquisto: '', // Non necessario per vetrina
+          dataAcquisto: '',
           stato: 'Disponibile',
-          // Dati vetrina
           immaginePrincipale: vetrina.immaginePrincipale,
           prezzoVetrina: vetrina.prezzoVendita?.valueOf(),
           descrizione: vetrina.descrizione
         };
         return auto;
-      }).filter(auto => auto.immaginePrincipale); // ✅ Mostra solo auto con immagini
+      }).filter(auto => auto.immaginePrincipale);
       
       this.autoFiltrate = [...this.autoDisponibili];
       this.totalAuto = this.autoDisponibili.length;
       
-      // Estrai marche uniche
       this.marche = [...new Set(this.autoDisponibili.map(a => a.marca))].sort();
       
       console.log('✅ Auto caricate con immagini:', this.autoDisponibili.length);
@@ -151,12 +147,32 @@ export class HomeVetrinaComponent implements OnInit {
   }
 
   getPrezzoVendita(auto: AutoConImmagine): number {
-    // ✅ Usa il prezzo dalla vetrina
     return auto.prezzoVetrina || 0;
   }
 
+  /**
+   * ✅ OTTIMIZZAZIONE: Ritorna immagine ottimizzata per thumbnail
+   */
   getImageUrl(auto: AutoConImmagine): string {
-    // ✅ Usa l'immagine principale dalla vetrina
-    return auto.immaginePrincipale || this.PLACEHOLDER_IMAGE;
+    if (!auto.immaginePrincipale) {
+      return this.PLACEHOLDER_IMAGE;
+    }
+    
+    // Ottimizza per card thumbnail: 800x533px, webp, quality 75
+    return this.imageOptimizer.getThumbnail(auto.immaginePrincipale);
+  }
+
+  /**
+   * ✅ Genera srcset per responsive images
+   */
+  getImageSrcSet(auto: AutoConImmagine): string {
+    if (!auto.immaginePrincipale) {
+      return '';
+    }
+    
+    return this.imageOptimizer.generateSrcSet(
+      auto.immaginePrincipale,
+      [400, 600, 800, 1000]
+    );
   }
 }
