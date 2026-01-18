@@ -49,9 +49,10 @@
                         [srcset]="getImageSrcSet(images[i])"
                         [alt]="auto?.marca + ' ' + auto?.modello + ' - Immagine ' + (i + 1)"
                         [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                        [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
                         decoding="async"
-                        sizes="(max-width: 768px) 100vw, 
-                               (max-width: 1200px) 60vw, 
+                        sizes="(max-width: 767px) 100vw, 
+                               (max-width: 1199px) 58vw, 
                                800px" />
                     </div>
                   </div>

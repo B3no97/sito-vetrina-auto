@@ -172,7 +172,7 @@ export class HomeVetrinaComponent implements OnInit {
     
     return this.imageOptimizer.generateSrcSet(
       auto.immaginePrincipale,
-      [400, 600, 800, 1000]
+      'thumbnail'
     );
   }
 }

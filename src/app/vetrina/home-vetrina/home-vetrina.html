@@ -90,12 +90,14 @@
                   [alt]="auto.marca + ' ' + auto.modello"
                   [src]="getImageUrl(auto)"
                   [srcset]="getImageSrcSet(auto)"
-                  sizes="(max-width: 576px) 100vw, 
-                         (max-width: 768px) 50vw, 
-                         (max-width: 992px) 33vw, 
-                         400px"
+                  sizes="(max-width: 575px) 100vw, 
+                         (max-width: 767px) 50vw, 
+                         (max-width: 991px) 33.33vw, 
+                         (max-width: 1199px) 400px,
+                         450px"
                   loading="lazy"
-                  decoding="async" />
+                  decoding="async"
+                  fetchpriority="low" />
               </div>
             </ng-template>
 

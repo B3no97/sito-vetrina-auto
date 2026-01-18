@@ -229,10 +229,7 @@ export class DettaglioAutoComponent implements OnInit {
   getImageSrcSet(url: string): string {
     if (url === this.PLACEHOLDER_IMAGE) return '';
     
-    return this.imageOptimizer.generateSrcSet(
-      url,
-      this.isMobile ? [400, 600, 800] : [800, 1200, 1600]
-    );
+    return this.imageOptimizer.generateSrcSet(url, 'carousel');
   }
 
   tornaIndietro() {
