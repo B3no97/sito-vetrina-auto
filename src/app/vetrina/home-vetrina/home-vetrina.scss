@@ -1,3 +1,75 @@
+// ========== VARIABILI ==========
+$primary-color: #2c3e50;
+$accent-color: #34495e;
+$text-dark: #2c3e50;
+$text-light: #7f8c8d;
+$border-color: #e8e8e8;
+$bg-light: #f8f9fa;
+$white: #ffffff;
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+$shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+// ========== PAGE HEADER ==========
+.page-header {
+  background: $white;
+  border-bottom: 1px solid $border-color;
+  padding: 24px 0;
+  margin: 0;
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: $text-dark;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.02em;
+    @media (max-width: 768px) { font-size: 1.5rem; }
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: $text-light;
+    margin: 0;
+    @media (max-width: 768px) { font-size: 0.875rem; }
+  }
+}
+
+// ========== CONTAINER ==========
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  @media (max-width: 768px) { padding: 0 16px; }
+}
+
+// ========== FILTERS SECTION ==========
+.filters-section {
+  padding: 24px 0;
+  background: $bg-light;
+  .filters-card {
+    border-radius: 4px;
+    border: 1px solid $border-color;
+    ::ng-deep .ant-card-body { padding: 24px; }
+  }
+  .results-info {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid $border-color;
+    color: $text-light;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// ========== AUTO SECTION ==========
+.auto-section {
+  padding: 8px 0 80px;
+  background: $bg-light;
+  min-height: 60vh;
+}
+
 // ========== AUTO CARD - STATO VENDUTA (ELEGANTE CON BARRA DIAGONALE) ==========
 .auto-card {
   border-radius: 4px;
