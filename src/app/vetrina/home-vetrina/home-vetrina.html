@@ -143,6 +143,7 @@
               nzBlock
               nzSize="large"
               class="detail-button"
+              [disabled]="auto.stato === 'Venduta'"
               (click)="vediDettaglio(auto)">
               Scopri di più
               <span nz-icon nzType="arrow-right"></span>
