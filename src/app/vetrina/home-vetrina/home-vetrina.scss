@@ -1,79 +1,7 @@
-// ========== VARIABILI ==========
-$primary-color: #2c3e50;
-$accent-color: #34495e;
-$text-dark: #2c3e50;
-$text-light: #7f8c8d;
-$border-color: #e8e8e8;
-$bg-light: #f8f9fa;
-$white: #ffffff;
-$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-$shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-$shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
-
-// ========== PAGE HEADER ==========
-.page-header {
-  background: $white;
-  border-bottom: 1px solid $border-color;
-  padding: 24px 0;
-  margin: 0;
-
-  .page-title {
-    font-size: 2rem;
-    font-weight: 600;
-    color: $text-dark;
-    margin: 0 0 8px 0;
-    letter-spacing: -0.02em;
-    @media (max-width: 768px) { font-size: 1.5rem; }
-  }
-
-  .page-subtitle {
-    font-size: 1rem;
-    color: $text-light;
-    margin: 0;
-    @media (max-width: 768px) { font-size: 0.875rem; }
-  }
-}
-
-// ========== CONTAINER ==========
-.container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 24px;
-  @media (max-width: 768px) { padding: 0 16px; }
-}
-
-// ========== FILTERS SECTION ==========
-.filters-section {
-  padding: 24px 0;
-  background: $bg-light;
-  .filters-card {
-    border-radius: 4px;
-    border: 1px solid $border-color;
-    ::ng-deep .ant-card-body { padding: 24px; }
-  }
-  .results-info {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid $border-color;
-    color: $text-light;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-}
-
-// ========== AUTO SECTION ==========
-.auto-section {
-  padding: 8px 0 80px;
-  background: $bg-light;
-  min-height: 60vh;
-}
-
-// ========== AUTO CARD ==========
+// ========== AUTO CARD - STATO VENDUTA (ELEGANTE CON BARRA DIAGONALE) ==========
 .auto-card {
   border-radius: 4px;
-  overflow: hidden; // Fondamentale per non far uscire la banda diagonale
+  overflow: hidden;
   box-shadow: none;
   border: 1px solid $border-color;
   transition: all 0.25s ease;
@@ -89,19 +17,39 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     border-color: darken($border-color, 5%);
   }
 
-  // ✅ Feedback visivo migliorato per auto Venduta
+  // ✅ STATO VENDUTA - ELEGANTE E PROFESSIONALE
   &.venduta {
+    border-color: #e0e0e0;
+    
+    // Velo semi-trasparente sull'immagine
     .auto-image {
-      filter: grayscale(100%) brightness(0.6); // Più incisivo per contrasto filigrana
+      filter: grayscale(70%) brightness(0.8);
+      opacity: 0.65;
     }
-    .auto-title, .auto-price, .spec-item {
-      color: $text-light;
-      opacity: 0.6;
+    
+    // Riduce l'enfasi sui testi
+    .auto-title,
+    .auto-price,
+    .spec-item {
+      color: #999;
     }
+    
+    // Bottone neutro
     .detail-button {
-      background: #95a5a6;
-      border-color: #95a5a6;
-      opacity: 0.8;
+      background: #ecf0f1;
+      border-color: #dfe4e5;
+      color: #95a5a6;
+      
+      &:hover {
+        background: #ecf0f1;
+        border-color: #dfe4e5;
+      }
+    }
+    
+    // Disabilita hover elevato
+    &:hover {
+      transform: none;
+      box-shadow: $shadow-sm;
     }
   }
 
@@ -116,8 +64,8 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     position: relative;
     width: 100%;
     padding-top: 66.67%; 
-    overflow: hidden; // Taglia la banda che eccede il 100% di larghezza
-    background: #000;
+    overflow: hidden;
+    background: #f5f5f5;
     
     &::before {
       content: '';
@@ -139,44 +87,67 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     object-fit: cover;
     z-index: 2;
     opacity: 1; 
-    transition: transform 0.3s ease;
+    transition: all 0.3s ease;
 
     &:hover { transform: scale(1.03); }
   }
 
-  // --- OVERLAY FILIGRANA ---
+  // ✅ BARRA DIAGONALE VENDUTA - SOBRIA ED ELEGANTE
   .venduta-overlay {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 150%; // Leggermente aumentata per sicurezza rotazione
-    height: 45px;
-    background: rgba(207, 19, 34, 0.65); // Rosso filigrana
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    color: #fff;
-    font-weight: 900;
-    font-size: 1.4rem;
+    width: 150%;
+    height: 50px;
+    background: rgba(44, 62, 80, 0.88); // Blu scuro elegante
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.25rem;
     text-align: center;
-    line-height: 45px;
-    letter-spacing: 6px;
+    line-height: 50px;
+    letter-spacing: 4px;
     text-transform: uppercase;
     transform: translate(-50%, -50%) rotate(-25deg);
     z-index: 10;
     pointer-events: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     white-space: nowrap;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
   }
 
   .auto-info { margin-bottom: 16px; }
-  .auto-title { font-size: 1.125rem; font-weight: 600; color: $text-dark; margin: 0 0 8px 0; }
-  .auto-price { font-size: 1.375rem; font-weight: 700; color: $text-dark; }
+  .auto-title { 
+    font-size: 1.125rem; 
+    font-weight: 600; 
+    color: $text-dark; 
+    margin: 0 0 8px 0;
+    transition: color 0.3s ease;
+  }
+  .auto-price { 
+    font-size: 1.375rem; 
+    font-weight: 700; 
+    color: $text-dark;
+    transition: color 0.3s ease;
+  }
   ::ng-deep .ant-divider { margin: 16px 0; border-color: $border-color; }
-  .auto-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; flex: 1; }
-  .spec-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: $text-light; }
+  .auto-specs { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 12px; 
+    margin-bottom: 20px; 
+    flex: 1; 
+  }
+  .spec-item { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 14px; 
+    color: $text-light;
+    transition: color 0.3s ease;
+  }
 
   .detail-button {
     margin-top: auto;
@@ -185,7 +156,12 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     font-weight: 500;
     background: $primary-color;
     border-color: $primary-color;
-    &:hover { background: $accent-color; border-color: $accent-color; }
+    transition: all 0.3s ease;
+    
+    &:hover { 
+      background: $accent-color; 
+      border-color: $accent-color; 
+    }
   }
 }
 
@@ -199,5 +175,12 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     .auto-specs { grid-template-columns: 1fr; }
     .auto-title { font-size: 1rem; }
     .auto-price { font-size: 1.25rem; }
+    
+    .venduta-overlay {
+      height: 40px;
+      line-height: 40px;
+      font-size: 1rem;
+      letter-spacing: 3px;
+    }
   }
 }
