@@ -78,6 +78,7 @@
           
           <nz-card 
             class="auto-card"
+            [class.venduta]="auto.stato === 'Venduta'"
             nzHoverable
             [nzBordered]="false"
             [nzCover]="coverTemplate">
