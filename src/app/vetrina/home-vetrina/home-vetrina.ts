@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
-import { LcpPreloadService } from '../../services/lcp-preload.service';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -56,7 +55,6 @@ export class HomeVetrinaComponent implements OnInit {
   private gestione = inject(GestioneService);
   private router = inject(Router);
   private imageOptimizer = inject(ImageOptimizationService);
-  private lcpPreload = inject(LcpPreloadService); // ✅ Nuovo service
 
   autoList: AutoConImmagine[] = [];
   autoFiltrate: AutoConImmagine[] = [];

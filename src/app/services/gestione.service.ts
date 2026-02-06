@@ -62,7 +62,7 @@ export interface VetrinaCompleta {
   alimentazione?: string;
   chilometraggio?: number;
   tipoCambio?: string;
-  stato?: 'Disponibile' | 'Venduta';
+  stato: 'Disponibile' | 'Venduta';
 }
 
 @Injectable({ providedIn: 'root' })
