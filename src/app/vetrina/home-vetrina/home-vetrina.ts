@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
+import { LcpPreloadService } from '../../services/lcp-preload.service';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -55,10 +56,14 @@ export class HomeVetrinaComponent implements OnInit {
   private gestione = inject(GestioneService);
   private router = inject(Router);
   private imageOptimizer = inject(ImageOptimizationService);
+  private lcpPreload = inject(LcpPreloadService); // ✅ Nuovo service
 
-  autoDisponibili: AutoConImmagine[] = [];
+  autoList: AutoConImmagine[] = [];
   autoFiltrate: AutoConImmagine[] = [];
   loading = true;
+  
+  // ✅ Track first image for LCP optimization
+  private firstImageLoaded = false;
 
   readonly Calendar = Calendar;
   readonly Gauge = Gauge;
@@ -92,7 +97,7 @@ export class HomeVetrinaComponent implements OnInit {
       
       console.log('📋 Auto in vetrina:', autoInVetrina);
       
-      this.autoDisponibili = autoInVetrina.map(vetrina => {
+      this.autoList = autoInVetrina.map(vetrina => {
         const auto: AutoConImmagine = {
           id: vetrina.autoId,
           marca: vetrina.marca || '',
@@ -103,7 +108,7 @@ export class HomeVetrinaComponent implements OnInit {
           chilometraggio: vetrina.chilometraggio || 0,
           tipoCambio: vetrina.tipoCambio || '',
           dataAcquisto: '',
-          stato: 'Disponibile',
+          stato: vetrina.stato, // ← usa lo stato reale
           immaginePrincipale: vetrina.immaginePrincipale,
           prezzoVetrina: vetrina.prezzoVendita?.valueOf(),
           descrizione: vetrina.descrizione
@@ -111,12 +116,12 @@ export class HomeVetrinaComponent implements OnInit {
         return auto;
       }).filter(auto => auto.immaginePrincipale);
       
-      this.autoFiltrate = [...this.autoDisponibili];
-      this.totalAuto = this.autoDisponibili.length;
+      this.autoFiltrate = [...this.autoList];
+      this.totalAuto = this.autoList.length;
       
-      this.marche = [...new Set(this.autoDisponibili.map(a => a.marca))].sort();
+      this.marche = [...new Set(this.autoList.map(a => a.marca))].sort();
       
-      console.log('✅ Auto caricate con immagini:', this.autoDisponibili.length);
+      console.log('✅ Auto caricate con immagini:', this.autoList.length);
     } catch (error) {
       console.error('❌ Errore caricamento auto:', error);
     } finally {
@@ -125,7 +130,7 @@ export class HomeVetrinaComponent implements OnInit {
   }
 
   applicaFiltri() {
-    this.autoFiltrate = this.autoDisponibili.filter(auto => {
+    this.autoFiltrate = this.autoList.filter(auto => {
       const matchSearch = !this.searchText || 
         auto.marca.toLowerCase().includes(this.searchText.toLowerCase()) ||
         auto.modello.toLowerCase().includes(this.searchText.toLowerCase());
@@ -139,7 +144,7 @@ export class HomeVetrinaComponent implements OnInit {
   resetFiltri() {
     this.searchText = '';
     this.selectedMarca = null;
-    this.autoFiltrate = [...this.autoDisponibili];
+    this.autoFiltrate = [...this.autoList];
   }
 
   vediDettaglio(auto: Auto) {
@@ -160,6 +165,27 @@ export class HomeVetrinaComponent implements OnInit {
     
     // Ottimizza per card thumbnail: 800x533px, webp, quality 75
     return this.imageOptimizer.getThumbnail(auto.immaginePrincipale);
+  }
+
+  /**
+   * ✅ Determina se questa è la prima immagine (LCP candidate)
+   */
+  isFirstImage(index: number): boolean {
+    return index === 0;
+  }
+
+  /**
+   * ✅ Get loading strategy per immagine
+   */
+  getLoadingStrategy(index: number): 'eager' | 'lazy' {
+    return this.isFirstImage(index) ? 'eager' : 'lazy';
+  }
+
+  /**
+   * ✅ Get fetch priority per immagine
+   */
+  getFetchPriority(index: number): 'high' | 'low' | 'auto' {
+    return this.isFirstImage(index) ? 'high' : 'low';
   }
 
   /**

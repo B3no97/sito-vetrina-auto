@@ -70,7 +70,7 @@
       <!-- Griglia -->
       <nz-row [nzGutter]="[24, 24]" *ngIf="!loading && autoFiltrate.length > 0">
         <nz-col 
-          *ngFor="let auto of autoFiltrate" 
+          *ngFor="let auto of autoFiltrate; let i = index" 
           [nzXs]="24" 
           [nzSm]="12" 
           [nzMd]="8" 
@@ -82,9 +82,13 @@
             [nzBordered]="false"
             [nzCover]="coverTemplate">
             
-            <!-- Cover Image - ✅ OTTIMIZZATO con srcset -->
+            <!-- Cover Image - ✅ OTTIMIZZATO con srcset e LCP priority -->
             <ng-template #coverTemplate>
               <div class="auto-image-wrapper">
+                <!-- ✅ MODIFICA: overlay diagonale se auto venduta -->
+                <div class="venduta-overlay" *ngIf="auto.stato === 'Venduta'">
+                  VENDUTA
+                </div>
                 <img 
                   class="auto-image"
                   [alt]="auto.marca + ' ' + auto.modello"
@@ -95,9 +99,9 @@
                          (max-width: 991px) 33.33vw, 
                          (max-width: 1199px) 400px,
                          450px"
-                  loading="lazy"
-                  decoding="async"
-                  fetchpriority="low" />
+                  [attr.loading]="getLoadingStrategy(i)"
+                  [attr.fetchpriority]="getFetchPriority(i)"
+                  decoding="async" />
               </div>
             </ng-template>
 

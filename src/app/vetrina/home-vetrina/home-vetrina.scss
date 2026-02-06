@@ -344,3 +344,21 @@ img {
     max-width: 100%;
   }
 }
+
+/* ✅ MODIFICA: overlay diagonale "VENDUTA" */
+.venduta-overlay {
+  position: absolute;
+  top: 18px;
+  left: -45px;
+  width: 180px;
+  background: #cf1322;
+  color: white;
+  font-weight: 700;
+  text-align: center;
+  transform: rotate(-45deg);
+  padding: 6px 0;
+  letter-spacing: 1px;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
