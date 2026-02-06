@@ -14,11 +14,11 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 .page-header {
   background: $white;
   border-bottom: 1px solid $border-color;
-  padding: 24px 0 24px;
+  padding: 24px 0;
   margin: 0;
 
   @media (max-width: 768px) {
-    padding: 24px 0 24px;
+    padding: 24px 0;
   }
 
   .page-title {
@@ -109,11 +109,26 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   background: $white;
+  position: relative;
 
   &:hover {
     transform: translateY(-2px);
     box-shadow: $shadow-hover;
     border-color: darken($border-color, 5%);
+  }
+
+  // ✅ Feedback visivo per auto Venduta
+  &.venduta {
+    .auto-image {
+      filter: grayscale(80%) brightness(0.7);
+    }
+    .auto-title, .auto-price {
+      color: $text-light;
+    }
+    .detail-button {
+      background: #bdc3c7;
+      border-color: #bdc3c7;
+    }
   }
 
   ::ng-deep .ant-card-body {
@@ -123,7 +138,6 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     flex-direction: column;
   }
 
-  // ✅ OTTIMIZZAZIONE IMMAGINI - Home Vetrina
   .auto-image-wrapper {
     position: relative;
     width: 100%;
@@ -131,7 +145,6 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
     
-    // Skeleton loader durante il caricamento
     &::before {
       content: '';
       position: absolute;
@@ -158,13 +171,8 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
     height: 100%;
     object-fit: cover;
     transition: transform 0.3s ease, opacity 0.3s ease;
-    opacity: 0;
     z-index: 2;
-    
-    // Quando l'immagine è caricata
-    &[loading="lazy"]:not([src=""]) {
-      opacity: 1;
-    }
+    opacity: 1; // Default visibile per evitare il bug della prima card
 
     &:hover {
       transform: scale(1.03);
@@ -246,119 +254,36 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 }
 
+// ========== OVERLAY VENDUTA ==========
+.venduta-overlay {
+  position: absolute;
+  top: 15px;
+  left: -40px;
+  width: 160px;
+  background: #ff4d4f;
+  color: white;
+  font-weight: 800;
+  text-align: center;
+  transform: rotate(-45deg);
+  padding: 8px 0;
+  text-transform: uppercase;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.2);
+  pointer-events: none;
+}
+
 // ========== ANIMAZIONE SHIMMER ==========
 @keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-// ========== OTTIMIZZAZIONI PERFORMANCE ==========
-// Usa will-change per animazioni smooth
-.auto-image {
-  will-change: transform, opacity;
-}
-
-// Disabilita will-change quando non necessario
-.auto-card:not(:hover) .auto-image {
-  will-change: auto;
-}
-
-// ========== LOADING STATE ==========
-::ng-deep .ant-spin-container {
-  min-height: 400px;
-}
-
-// ========== EMPTY STATE ==========
-::ng-deep .ant-empty {
-  padding: 64px 0;
-
-  .ant-empty-description {
-    color: $text-light;
-    font-size: 16px;
-  }
-}
-
-// ========== RESPONSIVE IMAGES ==========
-// Assicura che le immagini si adattino correttamente
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-// Ottimizzazione per dispositivi con connessione lenta
-@media (prefers-reduced-data: reduce) {
-  .auto-image {
-    image-rendering: auto;
-  }
-}
-
-// ========== ACCESSIBILITÀ ==========
-// Rispetta le preferenze di riduzione movimento
-@media (prefers-reduced-motion: reduce) {
-  .auto-image {
-    transition: none;
-    animation: none;
-  }
-  
-  @keyframes shimmer {
-    0%, 100% {
-      transform: translateX(0);
-    }
-  }
-}
-
-// ========== DARK MODE SUPPORT ==========
-@media (prefers-color-scheme: dark) {
-  .auto-image-wrapper {
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-  }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 // ========== RESPONSIVE ==========
 @media (max-width: 576px) {
   .auto-card {
-    .auto-specs {
-      grid-template-columns: 1fr;
-    }
-
-    .auto-title {
-      font-size: 1rem;
-    }
-
-    .auto-price {
-      font-size: 1.25rem;
-    }
+    .auto-specs { grid-template-columns: 1fr; }
+    .auto-title { font-size: 1rem; }
+    .auto-price { font-size: 1.25rem; }
   }
-}
-
-// ========== FALLBACK PER BROWSER LEGACY ==========
-@supports not (object-fit: cover) {
-  .auto-image {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-  }
-}
-
-/* ✅ MODIFICA: overlay diagonale "VENDUTA" */
-.venduta-overlay {
-  position: absolute;
-  top: 18px;
-  left: -45px;
-  width: 180px;
-  background: #cf1322;
-  color: white;
-  font-weight: 700;
-  text-align: center;
-  transform: rotate(-45deg);
-  padding: 6px 0;
-  letter-spacing: 1px;
-  z-index: 5;
-  pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
 }
