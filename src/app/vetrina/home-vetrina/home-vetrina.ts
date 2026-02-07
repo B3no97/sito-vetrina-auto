@@ -137,6 +137,10 @@ export class HomeVetrinaComponent implements OnInit {
       
       return matchSearch && matchMarca;
     });
+
+    // ✅ Ordina: prima disponibili, poi vendute
+    this.autoFiltrate.sort((a, b) => (a.stato === 'Venduta') ? 1 : (b.stato === 'Venduta') ? -1 : 0);
+
   }
 
   resetFiltri() {
