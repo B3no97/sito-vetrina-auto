@@ -110,10 +110,9 @@
             <div class="auto-info">
               <h3 class="auto-title">{{ auto.marca }} {{ auto.modello }}</h3>
               <div class="auto-price">
-                <span *ngIf="auto.stato !== 'Venduta'">
-                  {{ getPrezzoVendita(auto) | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
-                </span>
-                <span *ngIf="auto.stato === 'Venduta'" class="placeholder-price">&nbsp;</span>
+                {{ auto.stato !== 'Venduta' 
+                    ? (getPrezzoVendita(auto) | currency:'EUR':'symbol':'1.0-0':'it-IT') 
+                    : '—' }}
               </div>
             </div>
 
