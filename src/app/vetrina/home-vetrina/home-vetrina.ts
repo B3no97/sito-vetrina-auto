@@ -59,9 +59,6 @@ export class HomeVetrinaComponent implements OnInit {
   autoList: AutoConImmagine[] = [];
   autoFiltrate: AutoConImmagine[] = [];
   loading = true;
-  
-  // ✅ Track first image for LCP optimization
-  private firstImageLoaded = false;
 
   readonly Calendar = Calendar;
   readonly Gauge = Gauge;
@@ -115,6 +112,7 @@ export class HomeVetrinaComponent implements OnInit {
       }).filter(auto => auto.immaginePrincipale);
       
       this.autoFiltrate = [...this.autoList];
+      this.ordinaAuto();
       this.totalAuto = this.autoList.length;
       
       this.marche = [...new Set(this.autoList.map(a => a.marca))].sort();
@@ -137,16 +135,22 @@ export class HomeVetrinaComponent implements OnInit {
       
       return matchSearch && matchMarca;
     });
+    this.ordinaAuto();
+  }
 
-    // ✅ Ordina: prima disponibili, poi vendute
-    this.autoFiltrate.sort((a, b) => (a.stato === 'Venduta') ? 1 : (b.stato === 'Venduta') ? -1 : 0);
-
+  // ✅ Ordina: prima disponibili, poi vendute
+  ordinaAuto(): void {
+      this.autoFiltrate.sort((a, b) =>
+        a.stato === 'Venduta' && b.stato !== 'Venduta' ? 1 :
+        a.stato !== 'Venduta' && b.stato === 'Venduta' ? -1 : 0
+      );
   }
 
   resetFiltri() {
     this.searchText = '';
     this.selectedMarca = null;
     this.autoFiltrate = [...this.autoList];
+    this.ordinaAuto();
   }
 
   vediDettaglio(auto: Auto) {
