@@ -207,4 +207,9 @@ export class HomeVetrinaComponent implements OnInit {
       'thumbnail'
     );
   }
+
+  get autoDisponibiliCount(): number {
+    return this.autoFiltrate.filter(auto => auto.stato !== 'Venduta').length;
+  }
+
 }

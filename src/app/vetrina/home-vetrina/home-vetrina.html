@@ -56,7 +56,7 @@
 
       <div class="results-info" *ngIf="autoFiltrate.length > 0">
         <span nz-icon nzType="car" nzTheme="outline"></span>
-        {{ autoFiltrate.length }} {{ autoFiltrate.length === 1 ? 'veicolo disponibile' : 'veicoli disponibili' }}
+        {{ autoDisponibiliCount + ' ' + (autoDisponibiliCount === 1 ? 'veicolo disponibile' : 'veicoli disponibili') }}
       </div>
     </nz-card>
   </div>
