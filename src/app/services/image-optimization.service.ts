@@ -46,6 +46,7 @@ export class ImageOptimizationService {
       
       // ✅ IMPORTANTE: Rimuovi parametri esistenti per evitare conflitti
       urlObj.search = '';
+      urlObj.searchParams.delete('format');
       
       // Parametri per Supabase Image Transformation
       if (config.width) {
@@ -82,10 +83,9 @@ export class ImageOptimizationService {
    */
   getThumbnail(url: string): string {
     return this.optimizeImage(url, {
-      width: 600,  // Ridotto da 800 a 600
-      height: 400, // Ridotto da 533 a 400
+      width: 600,
+      height: 400,
       quality: this.THUMBNAIL_QUALITY,
-      format: 'webp',
       resize: 'cover'
     });
   }
@@ -99,7 +99,6 @@ export class ImageOptimizationService {
       width: 1000,  // Ridotto da 1200 a 1000
       height: 667,  // Ridotto da 800 a 667
       quality: this.CAROUSEL_QUALITY,
-      format: 'webp',
       resize: 'contain'
     });
   }
@@ -113,7 +112,6 @@ export class ImageOptimizationService {
       width: 600,   // Ridotto da 800 a 600
       height: 400,  // Ridotto da 533 a 400
       quality: 70,  // Ridotto da 80 a 70
-      format: 'webp',
       resize: 'contain'
     });
   }
@@ -134,7 +132,6 @@ export class ImageOptimizationService {
           const optimizedUrl = this.optimizeImage(url, {
             width: config.width,
             quality: config.quality,
-            format: 'webp',
             resize: 'cover'
           });
           return `${optimizedUrl} ${config.width}w`;
@@ -284,6 +281,6 @@ export class ImageOptimizationService {
    */
   generatePlaceholder(width: number = 40, quality: number = 20): string {
     // Genera URL per placeholder ultra piccolo (blur-up)
-    return `?width=${width}&quality=${quality}&format=webp`;
+    return `?width=${width}&quality=${quality}`;
   }
 }
