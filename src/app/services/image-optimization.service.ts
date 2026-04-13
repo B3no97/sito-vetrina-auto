@@ -28,9 +28,14 @@ export class ImageOptimizationService {
     }
 
     // Configurazione default più aggressiva
-    const defaults: ImageTransformOptions = {
+    /*const defaults: ImageTransformOptions = {
       quality: this.DEFAULT_QUALITY,
       format: 'webp',
+      resize: 'cover'
+    };*/
+
+    const defaults: ImageTransformOptions = {
+      quality: this.DEFAULT_QUALITY,
       resize: 'cover'
     };
 
