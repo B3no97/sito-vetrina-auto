@@ -1,238 +1,246 @@
 <div class="dettaglio-container">
-  <nz-spin [nzSpinning]="loading" nzSize="large">
 
-    <!-- AUTO NON TROVATA -->
-    <nz-result
-      *ngIf="!loading && !auto"
-      nzStatus="404"
-      nzTitle="Auto non trovata"
-      nzSubTitle="L'auto che stai cercando non è disponibile">
-      <div nz-result-extra>
-        <button nz-button nzType="primary" (click)="tornaIndietro()">
-          Torna alla lista
-        </button>
-      </div>
-    </nz-result>
-
-    <!-- CONTENUTO -->
-    <div *ngIf="auto && !loading" class="content">
-
-      <!-- HEADER -->
-      <div class="detail-header">
-        <div class="detail-header-content">
-          <div class="back-link" (click)="tornaIndietro()">
-            <span nz-icon nzType="left" nzTheme="outline"></span>
-          </div>
-          <h1 class="detail-title">{{ auto.marca }} {{ auto.modello }}</h1>
-        </div>
-      </div>
-
-      <div class="container">
-        <nz-row [nzGutter]="[24, 24]">
-
-          <!-- COLONNA SINISTRA -->
-          <nz-col [nzXs]="24" [nzLg]="14">
-
-            <!-- IMMAGINI - ✅ OTTIMIZZATO -->
-            <nz-card class="image-card">
-              <div class="carousel-wrapper">
-                <nz-carousel
-                  #carousel
-                  [nzEffect]="carouselEffect"
-                  [nzAutoPlay]="carouselAutoPlay"
-                  [nzDots]="true"
-                  class="image-carousel">
-                  <div nz-carousel-content *ngFor="let img of imagesOptimized; let i = index">
-                    <div class="carousel-image">
-                      <img 
-                        [src]="img" 
-                        [srcset]="getImageSrcSet(images[i])"
-                        [alt]="auto?.marca + ' ' + auto?.modello + ' - Immagine ' + (i + 1)"
-                        [attr.loading]="i === 0 ? 'eager' : 'lazy'"
-                        [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
-                        decoding="async"
-                        sizes="(max-width: 767px) 100vw, 
-                               (max-width: 1199px) 58vw, 
-                               800px" />
-                    </div>
-                  </div>
-                </nz-carousel>
-
-                <!-- FRECCE - Solo se ci sono più immagini -->
-                <button 
-                  *ngIf="imagesOptimized.length > 1"
-                  class="carousel-arrow left" 
-                  (click)="prevSlide()"
-                  type="button"
-                  aria-label="Immagine precedente">
-                  <span nz-icon nzType="left" nzTheme="outline"></span>
-                </button>
-
-                <button 
-                  *ngIf="imagesOptimized.length > 1"
-                  class="carousel-arrow right" 
-                  (click)="nextSlide()"
-                  type="button"
-                  aria-label="Immagine successiva">
-                  <span nz-icon nzType="right" nzTheme="outline"></span>
-                </button>
-
-                <!-- CONTATORE IMMAGINI -->
-                <div class="image-counter" *ngIf="imagesOptimized?.length as count">
-                  <span nz-icon nzType="picture" nzTheme="outline"></span>
-                  {{ count }} foto
-                </div>
-              </div>
-            </nz-card>
-
-            <!-- DESCRIZIONE DESKTOP -->
-            <nz-card class="description-card desktop-only">
-              <h3 class="section-title">
-                <span nz-icon nzType="file-text" nzTheme="outline"></span>
-                Descrizione
-              </h3>
-              <div class="description-content">
-                <p *ngIf="descrizioneVetrina; else defaultDesc">
-                  {{ descrizioneVetrina }}
-                </p>
-                <ng-template #defaultDesc>
-                  <p>
-                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
-                    pronta per essere guidata. Veicolo revisionato e certificato.
-                  </p>
-                </ng-template>
-              </div>
-            </nz-card>
-          </nz-col>
-
-          <!-- COLONNA DESTRA -->
-          <nz-col [nzXs]="24" [nzLg]="10">
-
-            <!-- PREZZO -->
-            <nz-card class="price-card">
-              <div class="price-section">
-                <span class="price-label">Prezzo di vendita</span>
-                <div class="price-value">
-                  {{ getPrezzoVendita() | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
-                </div>
-                <span class="price-subtitle">IVA inclusa</span>
-              </div>
-            </nz-card>
-
-            <!-- DETTAGLI -->
-            <nz-card class="details-card">
-              <h3 class="section-title">
-                <span nz-icon nzType="car" nzTheme="outline"></span>
-                Dettagli Veicolo
-              </h3>
-
-              <div class="detail-grid">
-                <div class="detail-item">
-                  <span class="detail-label">Marca</span>
-                  <span class="detail-value">{{ auto.marca }}</span>
-                </div>
-
-                <div class="detail-item">
-                  <span class="detail-label">Modello</span>
-                  <span class="detail-value">{{ auto.modello }}</span>
-                </div>
-
-                <div class="detail-item">
-                  <span class="detail-label">Anno</span>
-                  <span class="detail-value">{{ auto.annoImmatricolazione }}</span>
-                </div>
-
-                <div class="detail-item">
-                  <span class="detail-label">Carburante</span>
-                  <span class="detail-value">{{ auto.carburante }}</span>
-                </div>
-
-                <div class="detail-item">
-                  <span class="detail-label">Chilometri</span>
-                  <span class="detail-value">
-                    {{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km
-                  </span>
-                </div>
-
-                <div class="detail-item">
-                  <span class="detail-label">Cambio</span>
-                  <span class="detail-value">{{ auto.tipoCambio }}</span>
-                </div>
-              </div>
-            </nz-card>
-
-            <!-- DESCRIZIONE MOBILE -->
-            <nz-card class="description-card mobile-only">
-              <h3 class="section-title">
-                <span nz-icon nzType="file-text" nzTheme="outline"></span>
-                Descrizione
-              </h3>
-              <div class="description-content">
-                <p *ngIf="descrizioneVetrina; else defaultDescMobile">
-                  {{ descrizioneVetrina }}
-                </p>
-                <ng-template #defaultDescMobile>
-                  <p>
-                    <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
-                    pronta per essere guidata. Veicolo revisionato e certificato.
-                  </p>
-                </ng-template>
-              </div>
-            </nz-card>
-
-            <!-- AZIONI -->
-            <nz-card class="actions-card">
-              <h3 class="section-title">
-                <span nz-icon nzType="phone" nzTheme="outline"></span>
-                Contattaci
-              </h3>
-
-              <div class="contact-info-box">
-                <p class="contact-message">
-                  Sei interessato a questo veicolo? Scegli come contattarci!
-                </p>
-              </div>
-
-              <div class="actions-buttons">
-                <button
-                  type="button"
-                  nz-button
-                  nzType="default"
-                  nzSize="large"
-                  nzBlock
-                  class="btn-phone"
-                  (click)="chiamaOra()">
-                  <span nz-icon nzType="phone" nzTheme="fill"></span>
-                  Chiama ora
-                </button>
-                <button
-                  type="button"
-                  nz-button
-                  nzType="default"
-                  nzSize="large"
-                  nzBlock
-                  class="btn-email"
-                  (click)="inviaEmail()">
-                  <span nz-icon nzType="mail" nzTheme="fill"></span>
-                  Invia Email
-                </button>
-                <button
-                  type="button"
-                  nz-button
-                  nzType="primary"
-                  nzSize="large"
-                  nzBlock
-                  class="btn-whatsapp"
-                  (click)="inviaWhatsApp()">
-                  <span nz-icon nzType="message" nzTheme="fill"></span>
-                  WhatsApp
-                </button>
-              </div>
-            </nz-card>
-
-          </nz-col>
-        </nz-row>
+  <!-- CARICAMENTO: segnaposto con la forma della pagina -->
+  <div class="content" *ngIf="loading" role="status" aria-busy="true" aria-label="Caricamento della scheda veicolo">
+    <div class="detail-header" aria-hidden="true">
+      <div class="detail-header-content">
+        <div class="skeleton-pill"></div>
+        <div class="skeleton-line title"></div>
       </div>
     </div>
-  </nz-spin>
+    <div class="container" aria-hidden="true">
+      <nz-row [nzGutter]="[24, 24]">
+        <nz-col [nzXs]="24" [nzLg]="14">
+          <div class="skeleton-block gallery"></div>
+        </nz-col>
+        <nz-col [nzXs]="24" [nzLg]="10">
+          <div class="skeleton-block price"></div>
+          <div class="skeleton-block details"></div>
+        </nz-col>
+      </nz-row>
+    </div>
+  </div>
+
+  <!-- AUTO NON TROVATA -->
+  <nz-result
+    *ngIf="!loading && !auto"
+    nzStatus="404"
+    nzTitle="Auto non trovata"
+    nzSubTitle="L'auto che stai cercando non è più disponibile. Dai un'occhiata alle altre in vetrina.">
+    <div nz-result-extra>
+      <button type="button" nz-button nzType="primary" (click)="vaiAllaVetrina()">
+        Vedi tutte le auto
+      </button>
+    </div>
+  </nz-result>
+
+  <!-- CONTENUTO -->
+  <div *ngIf="auto && !loading" class="content">
+
+    <!-- HEADER -->
+    <div class="detail-header">
+      <div class="detail-header-content">
+        <button type="button" class="back-link" (click)="tornaIndietro()" aria-label="Torna all'elenco delle auto">
+          <span nz-icon nzType="left" nzTheme="outline"></span>
+          <span class="back-label">Tutte le auto</span>
+        </button>
+        <div class="detail-heading">
+          <h1 class="detail-title">{{ auto.marca }} {{ auto.modello }}</h1>
+          <p class="detail-subtitle" *ngIf="riepilogo">{{ riepilogo }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <nz-row [nzGutter]="[24, 24]">
+
+        <!-- COLONNA SINISTRA -->
+        <nz-col [nzXs]="24" [nzLg]="14">
+
+          <!-- IMMAGINI -->
+          <nz-card class="image-card">
+            <div
+              class="carousel-wrapper"
+              tabindex="0"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Foto del veicolo"
+              (keydown.arrowleft)="prevSlide()"
+              (keydown.arrowright)="nextSlide()">
+              <nz-carousel
+                #carousel
+                [nzEffect]="carouselEffect"
+                [nzAutoPlay]="carouselAutoPlay"
+                [nzDots]="true"
+                (nzAfterChange)="onSlideChange($event)"
+                class="image-carousel">
+                <div nz-carousel-content *ngFor="let img of imagesOptimized; let i = index">
+                  <div class="carousel-image">
+                    <img
+                      [src]="img"
+                      [srcset]="getImageSrcSet(images[i])"
+                      [alt]="auto.marca + ' ' + auto.modello + ' - Immagine ' + (i + 1)"
+                      [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                      [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
+                      decoding="async"
+                      sizes="(max-width: 767px) 100vw,
+                             (max-width: 1199px) 58vw,
+                             800px"
+                      (error)="onImageError($event)" />
+                  </div>
+                </div>
+              </nz-carousel>
+
+              <!-- FRECCE - Solo se ci sono più immagini -->
+              <button
+                *ngIf="imagesOptimized.length > 1"
+                class="carousel-arrow left"
+                (click)="prevSlide()"
+                type="button"
+                aria-label="Immagine precedente">
+                <span nz-icon nzType="left" nzTheme="outline"></span>
+              </button>
+
+              <button
+                *ngIf="imagesOptimized.length > 1"
+                class="carousel-arrow right"
+                (click)="nextSlide()"
+                type="button"
+                aria-label="Immagine successiva">
+                <span nz-icon nzType="right" nzTheme="outline"></span>
+              </button>
+
+              <!-- CONTATORE: posizione corrente / totale -->
+              <div class="image-counter" aria-live="polite" *ngIf="imagesOptimized.length > 1">
+                <span nz-icon nzType="picture" nzTheme="outline"></span>
+                {{ currentSlide + 1 }} / {{ imagesOptimized.length }}
+              </div>
+            </div>
+          </nz-card>
+
+          <!-- DESCRIZIONE (schermi larghi) -->
+          <ng-container *ngIf="!isCompact">
+            <ng-container *ngTemplateOutlet="descrizioneCard"></ng-container>
+          </ng-container>
+        </nz-col>
+
+        <!-- COLONNA DESTRA -->
+        <nz-col [nzXs]="24" [nzLg]="10">
+
+          <!-- PREZZO -->
+          <nz-card class="price-card">
+            <div class="price-section">
+              <span class="price-label">Prezzo di vendita</span>
+              <div class="price-value" *ngIf="hasPrezzo; else prezzoSuRichiesta">
+                {{ getPrezzoVendita() | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
+              </div>
+              <ng-template #prezzoSuRichiesta>
+                <div class="price-value price-on-request">Prezzo su richiesta</div>
+              </ng-template>
+              <span class="price-subtitle" *ngIf="hasPrezzo">IVA inclusa</span>
+            </div>
+          </nz-card>
+
+          <!-- DETTAGLI -->
+          <nz-card class="details-card">
+            <h2 class="section-title">
+              <span nz-icon nzType="car" nzTheme="outline"></span>
+              Dettagli Veicolo
+            </h2>
+
+            <dl class="detail-grid">
+              <div class="detail-item" *ngFor="let voce of specs">
+                <dt class="detail-label">{{ voce.label }}</dt>
+                <dd class="detail-value">{{ voce.value }}</dd>
+              </div>
+            </dl>
+          </nz-card>
+
+          <!-- DESCRIZIONE (schermi stretti: dopo i dettagli) -->
+          <ng-container *ngIf="isCompact">
+            <ng-container *ngTemplateOutlet="descrizioneCard"></ng-container>
+          </ng-container>
+
+          <!-- AZIONI -->
+          <nz-card class="actions-card">
+            <h2 class="section-title">
+              <span nz-icon nzType="phone" nzTheme="outline"></span>
+              Contattaci
+            </h2>
+
+            <div class="contact-info-box">
+              <p class="contact-message">
+                Sei interessato a questo veicolo? Scegli come contattarci!
+              </p>
+            </div>
+
+            <div class="actions-buttons">
+              <button
+                type="button"
+                nz-button
+                nzSize="large"
+                nzBlock
+                class="btn-phone"
+                (click)="chiamaOra()">
+                <span nz-icon nzType="phone" nzTheme="fill"></span>
+                Chiama ora
+              </button>
+              <button
+                type="button"
+                nz-button
+                nzSize="large"
+                nzBlock
+                class="btn-whatsapp"
+                (click)="inviaWhatsApp()">
+                <span nz-icon nzType="message" nzTheme="fill"></span>
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                nz-button
+                nzSize="large"
+                nzBlock
+                class="btn-email"
+                (click)="inviaEmail()">
+                <span nz-icon nzType="mail" nzTheme="fill"></span>
+                Invia Email
+              </button>
+            </div>
+          </nz-card>
+
+        </nz-col>
+      </nz-row>
+    </div>
+
+    <!-- BARRA AZIONI FISSA (solo schermi stretti): resta in fondo allo schermo mentre si scorre -->
+    <div class="mobile-cta-bar">
+      <button type="button" nz-button nzSize="large" class="cta-call" (click)="chiamaOra()">
+        <span nz-icon nzType="phone" nzTheme="fill"></span>
+        Chiama
+      </button>
+      <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="inviaWhatsApp()">
+        <span nz-icon nzType="message" nzTheme="fill"></span>
+        WhatsApp
+      </button>
+    </div>
+  </div>
 </div>
+
+<!-- Descrizione: un unico template riusato nella colonna giusta in base alla larghezza -->
+<ng-template #descrizioneCard>
+  <nz-card class="description-card" *ngIf="auto">
+    <h2 class="section-title">
+      <span nz-icon nzType="file-text" nzTheme="outline"></span>
+      Descrizione
+    </h2>
+    <div class="description-content">
+      <p *ngIf="descrizioneVetrina; else defaultDesc">{{ descrizioneVetrina }}</p>
+      <ng-template #defaultDesc>
+        <p>
+          <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
+          pronta per essere guidata. Veicolo revisionato e certificato.
+        </p>
+      </ng-template>
+    </div>
+  </nz-card>
+</ng-template>

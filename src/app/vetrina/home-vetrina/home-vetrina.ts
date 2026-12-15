@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
@@ -10,16 +11,11 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
-import { NzCarouselModule } from 'ng-zorro-antd/carousel';
-import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
-import { LucideAngularModule, Calendar, Gauge, Fuel, Cog, Phone, Mail, MessageCircle, MapPin, Clock } from 'lucide-angular';
-import { NzPaginationModule } from 'ng-zorro-antd/pagination';
+import { LucideAngularModule, Calendar, Gauge, Fuel, Cog } from 'lucide-angular';
 
 interface AutoConImmagine extends Auto {
   immaginePrincipale?: string;
@@ -27,71 +23,99 @@ interface AutoConImmagine extends Auto {
   descrizione?: string;
 }
 
+export type Ordinamento = 'default' | 'prezzo-asc' | 'prezzo-desc' | 'anno-desc' | 'km-asc';
+
+// Segnaposto inline: nessuna dipendenza da servizi esterni
+const PLACEHOLDER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+  '<rect width="800" height="600" fill="#eef0f2"/>' +
+  '<text x="400" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#5b6874">Foto non disponibile</text>' +
+  '</svg>';
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PLACEHOLDER_SVG);
+
 @Component({
   selector: 'app-home-vetrina',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     NzCardModule,
     NzGridModule,
     NzButtonModule,
     NzIconModule,
-    NzTagModule,
     NzInputModule,
     NzSelectModule,
-    NzSpinModule,
     NzEmptyModule,
-    NzCarouselModule,
-    NzStatisticModule,
     NzDividerModule,
-    LucideAngularModule,
-    NzPaginationModule
+    LucideAngularModule
   ],
   templateUrl: './home-vetrina.html',
   styleUrls: ['./home-vetrina.scss']
 })
-export class HomeVetrinaComponent implements OnInit {
+export class HomeVetrinaComponent implements OnInit, OnDestroy {
   private gestione = inject(GestioneService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private meta = inject(Meta);
   private imageOptimizer = inject(ImageOptimizationService);
 
   autoList: AutoConImmagine[] = [];
   autoFiltrate: AutoConImmagine[] = [];
   loading = true;
 
+  /** Segnaposto mostrati durante il caricamento */
+  readonly skeletons = [1, 2, 3, 4, 5, 6];
+
   readonly Calendar = Calendar;
   readonly Gauge = Gauge;
   readonly Fuel = Fuel;
   readonly Cog = Cog;
-  readonly Phone = Phone;
-  readonly Mail = Mail;
-  readonly MessageCircle = MessageCircle;
-  readonly MapPin = MapPin;
-  readonly Clock = Clock;
 
-  // Filtri
+  // Filtri (riflessi nell'URL: ?q=...&marca=...&ordina=...)
   searchText = '';
   selectedMarca: string | null = null;
+  ordinamento: Ordinamento = 'default';
   marche: string[] = [];
+
+  readonly opzioniOrdinamento: { value: Ordinamento; label: string }[] = [
+    { value: 'default', label: 'In evidenza' },
+    { value: 'prezzo-asc', label: 'Prezzo più basso' },
+    { value: 'prezzo-desc', label: 'Prezzo più alto' },
+    { value: 'anno-desc', label: 'Più recenti' },
+    { value: 'km-asc', label: 'Meno km' }
+  ];
 
   // Statistiche
   totalAuto = 0;
 
-  // Placeholder image
-  private readonly PLACEHOLDER_IMAGE = 'https://via.placeholder.com/800x600/f0f0f0/666666?text=Nessuna+Immagine';
+  private urlTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit() {
+    this.meta.updateTag({
+      name: 'description',
+      content: 'Scopri le auto in vendita da M&C Auto a Porto Mantovano (MN): foto, prezzi e caratteristiche di ogni veicolo. Contattaci per informazioni.'
+    });
+
+    // Ripristina i filtri dall'URL (link condivisibili e ritorno dal dettaglio)
+    const params = this.route.snapshot.queryParamMap;
+    this.searchText = params.get('q') ?? '';
+    this.selectedMarca = params.get('marca');
+    const ordina = params.get('ordina') as Ordinamento | null;
+    this.ordinamento = ordina && this.opzioniOrdinamento.some(o => o.value === ordina) ? ordina : 'default';
+
     this.caricaAuto();
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.urlTimer);
   }
 
   async caricaAuto() {
     this.loading = true;
     try {
       const autoInVetrina = await this.gestione.loadAutoInVetrina();
-      
-      console.log('📋 Auto in vetrina:', autoInVetrina);
-      
+
       this.autoList = autoInVetrina.map(vetrina => {
         const auto: AutoConImmagine = {
           id: vetrina.autoId,
@@ -110,55 +134,119 @@ export class HomeVetrinaComponent implements OnInit {
         };
         return auto;
       }).filter(auto => auto.immaginePrincipale);
-      
-      this.autoFiltrate = [...this.autoList];
-      this.ordinaAuto();
+
       this.totalAuto = this.autoList.length;
-      
       this.marche = [...new Set(this.autoList.map(a => a.marca))].sort();
-      
-      console.log('✅ Auto caricate con immagini:', this.autoList.length);
+
+      // Una marca presente nell'URL ma non più in vetrina non deve lasciare l'elenco vuoto
+      if (this.selectedMarca && !this.marche.includes(this.selectedMarca)) {
+        this.selectedMarca = null;
+      }
+
+      this.applicaFiltri(false);
     } catch (error) {
-      console.error('❌ Errore caricamento auto:', error);
+      console.error('Errore caricamento auto:', error);
+      this.autoList = [];
+      this.autoFiltrate = [];
     } finally {
       this.loading = false;
     }
   }
 
-  applicaFiltri() {
+  applicaFiltri(aggiornaUrl = true) {
+    const testo = (this.searchText ?? '').toLowerCase().trim();
+
     this.autoFiltrate = this.autoList.filter(auto => {
-      const matchSearch = !this.searchText || 
-        auto.marca.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        auto.modello.toLowerCase().includes(this.searchText.toLowerCase());
-      
+      const matchSearch = !testo ||
+        auto.marca.toLowerCase().includes(testo) ||
+        auto.modello.toLowerCase().includes(testo);
+
       const matchMarca = !this.selectedMarca || auto.marca === this.selectedMarca;
-      
+
       return matchSearch && matchMarca;
     });
     this.ordinaAuto();
+
+    if (aggiornaUrl) {
+      this.aggiornaUrl();
+    }
   }
 
-  // ✅ Ordina: prima disponibili, poi vendute
+  // Prima le auto disponibili, poi le vendute; dentro ogni gruppo vale l'ordinamento scelto
   ordinaAuto(): void {
-      this.autoFiltrate.sort((a, b) =>
-        a.stato === 'Venduta' && b.stato !== 'Venduta' ? 1 :
-        a.stato !== 'Venduta' && b.stato === 'Venduta' ? -1 : 0
-      );
+    const confronta = this.getComparatore();
+    this.autoFiltrate.sort((a, b) => {
+      const venduteA = this.isVenduta(a) ? 1 : 0;
+      const venduteB = this.isVenduta(b) ? 1 : 0;
+      if (venduteA !== venduteB) {
+        return venduteA - venduteB;
+      }
+      return confronta(a, b);
+    });
+  }
+
+  private getComparatore(): (a: AutoConImmagine, b: AutoConImmagine) => number {
+    switch (this.ordinamento) {
+      case 'prezzo-asc':
+        return (a, b) => this.confrontaPrezzo(a, b, 1);
+      case 'prezzo-desc':
+        return (a, b) => this.confrontaPrezzo(a, b, -1);
+      case 'anno-desc':
+        return (a, b) => (b.annoImmatricolazione || 0) - (a.annoImmatricolazione || 0);
+      case 'km-asc':
+        return (a, b) => (a.chilometraggio || 0) - (b.chilometraggio || 0);
+      default:
+        return () => 0;
+    }
+  }
+
+  // Le auto senza prezzo ("su richiesta") restano sempre in fondo
+  private confrontaPrezzo(a: AutoConImmagine, b: AutoConImmagine, direzione: 1 | -1): number {
+    const prezzoA = a.prezzoVetrina || 0;
+    const prezzoB = b.prezzoVetrina || 0;
+    if (!prezzoA && !prezzoB) return 0;
+    if (!prezzoA) return 1;
+    if (!prezzoB) return -1;
+    return (prezzoA - prezzoB) * direzione;
   }
 
   resetFiltri() {
     this.searchText = '';
     this.selectedMarca = null;
-    this.autoFiltrate = [...this.autoList];
-    this.ordinaAuto();
+    this.applicaFiltri();
   }
 
-  vediDettaglio(auto: Auto) {
-    this.router.navigate(['/home/auto', auto.id]);
+  get filtriAttivi(): boolean {
+    return !!(this.searchText || '').trim() || !!this.selectedMarca;
+  }
+
+  // Aggiorna la query string (senza aggiungere voci alla cronologia del browser)
+  private aggiornaUrl() {
+    clearTimeout(this.urlTimer);
+    this.urlTimer = setTimeout(() => {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          q: (this.searchText || '').trim() || null,
+          marca: this.selectedMarca || null,
+          ordina: this.ordinamento !== 'default' ? this.ordinamento : null
+        },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }, 300);
+  }
+
+  isVenduta(auto: Auto): boolean {
+    return auto.stato === 'Venduta';
   }
 
   getPrezzoVendita(auto: AutoConImmagine): number {
     return auto.prezzoVetrina || 0;
+  }
+
+  hasPrezzo(auto: AutoConImmagine): boolean {
+    return this.getPrezzoVendita(auto) > 0;
   }
 
   /**
@@ -166,11 +254,21 @@ export class HomeVetrinaComponent implements OnInit {
    */
   getImageUrl(auto: AutoConImmagine): string {
     if (!auto.immaginePrincipale) {
-      return this.PLACEHOLDER_IMAGE;
+      return PLACEHOLDER_IMAGE;
     }
-    
+
     // Ottimizza per card thumbnail: 800x533px, webp, quality 75
     return this.imageOptimizer.getThumbnail(auto.immaginePrincipale);
+  }
+
+  /** Se la foto non si carica mostra il segnaposto (e non riprova all'infinito) */
+  onImageError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    if (img.src === PLACEHOLDER_IMAGE) {
+      return;
+    }
+    img.removeAttribute('srcset');
+    img.src = PLACEHOLDER_IMAGE;
   }
 
   /**
@@ -201,7 +299,7 @@ export class HomeVetrinaComponent implements OnInit {
     if (!auto.immaginePrincipale) {
       return '';
     }
-    
+
     return this.imageOptimizer.generateSrcSet(
       auto.immaginePrincipale,
       'thumbnail'
@@ -209,7 +307,7 @@ export class HomeVetrinaComponent implements OnInit {
   }
 
   get autoDisponibiliCount(): number {
-    return this.autoFiltrate.filter(auto => auto.stato !== 'Venduta').length;
+    return this.autoFiltrate.filter(auto => !this.isVenduta(auto)).length;
   }
 
 }

@@ -1,26 +1,36 @@
-// ========== VARIABILI ==========
-$primary-color: #2c3e50;
-$accent-color: #34495e;
-$text-dark: #2c3e50;
-$text-light: #7f8c8d;
-$border-color: #e8e8e8;
-$bg-light: #f8f9fa;
-$white: #ffffff;
-$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-$shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-$shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
+// I colori, i raggi e le ombre arrivano dai token definiti in app.scss (var(--mc-*))
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--mc-focus);
+    outline-offset: 2px;
+  }
+}
+
+// Testo solo per screen reader
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 // ========== PAGE HEADER ==========
 .page-header {
-  background: $white;
-  border-bottom: 1px solid $border-color;
+  background: var(--mc-surface);
+  border-bottom: 1px solid var(--mc-border);
   padding: 24px 0;
   margin: 0;
 
   .page-title {
     font-size: 2rem;
     font-weight: 600;
-    color: $text-dark;
+    color: var(--mc-text);
     margin: 0 0 8px 0;
     letter-spacing: -0.02em;
     @media (max-width: 768px) { font-size: 1.5rem; }
@@ -28,7 +38,7 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 
   .page-subtitle {
     font-size: 1rem;
-    color: $text-light;
+    color: var(--mc-text-muted);
     margin: 0;
     @media (max-width: 768px) { font-size: 0.875rem; }
   }
@@ -45,133 +55,165 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 // ========== FILTERS SECTION ==========
 .filters-section {
   padding: 24px 0;
-  background: $bg-light;
+  background: var(--mc-bg);
+
+  @media (max-width: 768px) { padding: 16px 0; }
+
   .filters-card {
-    border-radius: 4px;
-    border: 1px solid $border-color;
-    ::ng-deep .ant-card-body { padding: 24px; }
+    border-radius: var(--mc-radius);
+    border: 1px solid var(--mc-border);
+    ::ng-deep .ant-card-body { padding: 20px; }
   }
+
   .results-info {
     margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid $border-color;
-    color: $text-light;
+    padding-top: 12px;
+    border-top: 1px solid var(--mc-border);
+    color: var(--mc-text-muted);
     font-size: 14px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .results-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .results-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .sort-label {
+    font-size: 14px;
+    color: var(--mc-text-muted);
+  }
+
+  .sort-select {
+    width: 160px;
+  }
+
+  .reset-link {
+    padding: 0;
+    height: auto;
+    color: var(--mc-primary);
+    font-weight: 500;
+    @include focus-ring;
   }
 }
 
 // ========== AUTO SECTION ==========
 .auto-section {
   padding: 8px 0 80px;
-  background: $bg-light;
+  background: var(--mc-bg);
   min-height: 60vh;
 }
 
-// ========== AUTO CARD - STATO VENDUTA (ELEGANTE CON BARRA DIAGONALE) ==========
+.empty-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+// ========== AUTO CARD ==========
 .auto-card {
-  border-radius: 4px;
+  border-radius: var(--mc-radius);
   overflow: hidden;
   box-shadow: none;
-  border: 1px solid $border-color;
-  transition: all 0.25s ease;
+  border: 1px solid var(--mc-border);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: $white;
+  background: var(--mc-surface);
   position: relative;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: $shadow-hover;
-    border-color: darken($border-color, 5%);
-  }
-
-  // ✅ STATO VENDUTA - ELEGANTE E PROFESSIONALE
-  &.venduta {
-    border-color: #e0e0e0;
-    
-    // Velo semi-trasparente sull'immagine
-    .auto-image {
-      filter: grayscale(70%) brightness(0.8);
-      opacity: 0.65;
-    }
-    
-    // Riduce l'enfasi sui testi
-    .auto-title,
-    .auto-price,
-    .spec-item {
-      color: #999;
-    }
-    
-    // Bottone neutro
-    .detail-button {
-      background: #ecf0f1;
-      border-color: #dfe4e5;
-      color: #95a5a6;
-      
-      &:hover {
-        background: #ecf0f1;
-        border-color: #dfe4e5;
-      }
-    }
-    
-    // Disabilita hover elevato
-    &:hover {
-      transform: none;
-      box-shadow: $shadow-sm;
-    }
+    box-shadow: var(--mc-shadow-md);
   }
 
   ::ng-deep .ant-card-body {
-    padding: 15px;
+    padding: 16px;
     flex: 1;
     display: flex;
     flex-direction: column;
   }
 
+  // ----- Stato VENDUTA: card attenuata con barra diagonale -----
+  &.venduta {
+    .auto-image {
+      filter: grayscale(70%) brightness(0.8);
+      opacity: 0.65;
+    }
+
+    .auto-title,
+    .auto-price,
+    .spec-item {
+      color: var(--mc-text-muted);
+    }
+
+    .detail-button {
+      background: #ecf0f1;
+      border-color: #dfe4e5;
+      color: var(--mc-text-muted);
+
+      &:hover {
+        background: #ecf0f1;
+        border-color: #dfe4e5;
+      }
+    }
+
+    &:hover {
+      transform: none;
+      box-shadow: var(--mc-shadow-sm);
+    }
+  }
+
   .auto-image-wrapper {
     position: relative;
     width: 100%;
-    padding-top: 66.67%; 
+    padding-top: 66.67%;
     overflow: hidden;
-    background: #f5f5f5;
-    
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
-      animation: shimmer 2s infinite;
-      z-index: 1;
-    }
+    background: #eceff1;
+  }
+
+  // Il link riempie l'intera immagine; l'immagine resta posizionata rispetto al wrapper
+  .auto-image-link {
+    position: absolute;
+    inset: 0;
+    display: block;
   }
 
   .auto-image {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    z-index: 2;
-    opacity: 1; 
-    transition: all 0.3s ease;
-
-    &:hover { transform: scale(1.03); }
+    transition: transform 0.3s ease;
   }
 
-  // ✅ BARRA DIAGONALE VENDUTA - SOBRIA ED ELEGANTE
+  &:not(.venduta):hover .auto-image {
+    transform: scale(1.03);
+  }
+
   .venduta-overlay {
     position: absolute;
     top: 50%;
     left: 50%;
     width: 150%;
     height: 50px;
-    background: rgba(44, 62, 80, 0.88); // Blu scuro elegante
+    background: rgba(44, 62, 80, 0.88);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     color: #ffffff;
@@ -191,67 +233,145 @@ $shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .auto-info { margin-bottom: 16px; }
-  .auto-title { 
-    font-size: 1.125rem; 
-    font-weight: 600; 
-    color: $text-dark; 
+
+  .auto-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--mc-text);
     margin: 0 0 8px 0;
-    transition: color 0.3s ease;
+    line-height: 1.3;
   }
-  .auto-price { 
-    font-size: 1.375rem; 
-    font-weight: 700; 
-    color: $text-dark;
-    transition: color 0.3s ease;
+
+  .auto-title-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 4px;
+
+    @include focus-ring;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
-  ::ng-deep .ant-divider { margin: 16px 0; border-color: $border-color; }
-  .auto-specs { 
-    display: grid; 
-    grid-template-columns: repeat(2, 1fr); 
-    gap: 12px; 
-    margin-bottom: 20px; 
-    flex: 1; 
+
+  .auto-price {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--mc-text);
   }
-  .spec-item { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    font-size: 14px; 
-    color: $text-light;
-    transition: color 0.3s ease;
+
+  .price-on-request {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--mc-text-muted);
+  }
+
+  .sold-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--mc-text-muted);
+  }
+
+  ::ng-deep .ant-divider { margin: 16px 0; border-color: var(--mc-border); }
+
+  .auto-specs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .spec-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--mc-text-muted);
   }
 
   .detail-button {
     margin-top: auto;
-    border-radius: 4px;
+    border-radius: var(--mc-radius-sm);
     height: 44px;
     font-weight: 500;
-    background: $primary-color;
-    border-color: $primary-color;
-    transition: all 0.3s ease;
-    
-    &:hover { 
-      background: $accent-color; 
-      border-color: $accent-color; 
+    background: var(--mc-primary);
+    border-color: var(--mc-primary);
+    color: #ffffff;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover,
+    &:focus {
+      background: var(--mc-primary-hover);
+      border-color: var(--mc-primary-hover);
+      color: #ffffff;
     }
+
+    @include focus-ring;
   }
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+// ========== SEGNAPOSTO DI CARICAMENTO ==========
+.skeleton-card {
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  overflow: hidden;
+}
+
+.skeleton-image {
+  padding-top: 66.67%;
+  background: #e9edf0;
+}
+
+.skeleton-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+  background: #e9edf0;
+
+  &.tall { height: 24px; }
+  &.w-40 { width: 40%; }
+  &.w-70 { width: 70%; }
+  &.w-100 { width: 100%; }
+}
+
+.skeleton-image,
+.skeleton-line {
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @media (max-width: 576px) {
   .auto-card {
     .auto-title { font-size: 1rem; }
     .auto-price { font-size: 1.25rem; }
-    
+
     .venduta-overlay {
       height: 40px;
       line-height: 40px;
       font-size: 1rem;
       letter-spacing: 3px;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-card,
+  .auto-card .auto-image {
+    transition: none;
+  }
+
+  .auto-card:hover,
+  .auto-card:not(.venduta):hover .auto-image {
+    transform: none;
   }
 }

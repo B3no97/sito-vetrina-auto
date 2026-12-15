@@ -1,127 +1,128 @@
-// =====================
-// VARIABILI
-// =====================
-$primary-color: #1a1a1a;
-$accent-color: #000000;
-$text-dark: #1a1a1a;
-$text-normal: #4a4a4a;
-$text-light: #999999;
-$border-color: #e5e5e5;
-$bg-light: #fafafa;
-$white: #ffffff;
-
-$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-$shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
-$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+// I colori, i raggi e le ombre arrivano dai token definiti in app.scss (var(--mc-*))
 
 $transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--mc-focus);
+    outline-offset: 2px;
+  }
+}
 
 // =====================
 // CONTAINER
 // =====================
 .dettaglio-container {
   min-height: 100vh;
-  background: $white;
+  background: var(--mc-surface);
 }
 
 // =====================
 // HEADER
 // =====================
+// Non è sticky: l'header del sito resta già fisso in alto e l'azione "indietro"
+// è raggiungibile in ogni momento dalla barra del browser.
 .detail-header {
-  background: $white;
-  border-bottom: 1px solid $border-color;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+  background: var(--mc-surface);
+  border-bottom: 1px solid var(--mc-border);
 }
 
 .detail-header-content {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 24px 32px;
+  padding: 20px 32px;
   display: flex;
   align-items: center;
   gap: 20px;
 }
 
 .back-link {
-  width: 44px;
-  height: 44px;
-  background: $white;
-  border: 1px solid $border-color;
-  border-radius: 50%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 18px 0 12px;
+  flex-shrink: 0;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: 999px;
+  color: var(--mc-text);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: $transition-base;
 
+  @include focus-ring;
+
   &:hover {
-    transform: translateX(-4px);
-    border-color: $primary-color;
-    background: $bg-light;
+    border-color: var(--mc-primary);
+    background: var(--mc-bg);
   }
 
   &:active {
-    transform: translateX(-4px) scale(0.95);
+    transform: scale(0.97);
   }
 
   span[nz-icon] {
-    font-size: 20px;
-    color: $primary-color;
-    transition: $transition-fast;
+    font-size: 16px;
   }
+}
+
+.detail-heading {
+  min-width: 0;
 }
 
 .detail-title {
   font-size: 26px;
   font-weight: 600;
-  color: $primary-color;
+  color: var(--mc-text);
   margin: 0;
   letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.detail-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--mc-text-muted);
 }
 
 // =====================
 // GENERIC CONTENT
 // =====================
 .content {
-  animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 40px 32px;
+  padding: 32px 32px 40px;
 }
 
 // =====================
 // CARD BASE
+// (limitata a questo componente: senza :host le regole sulle ant-card
+//  si propagavano a tutte le altre pagine dopo aver visitato il dettaglio)
 // =====================
-::ng-deep .ant-card {
-  border-radius: 2px;
-  border: 1px solid $border-color;
+:host ::ng-deep .ant-card {
+  border-radius: var(--mc-radius);
+  border: 1px solid var(--mc-border);
   box-shadow: none;
-  transition: $transition-base;
   overflow: hidden;
-  background: $white;
-
-  &:hover {
-    box-shadow: $shadow-sm;
-  }
+  background: var(--mc-surface);
 
   .ant-card-body {
-    padding: 32px;
+    padding: 28px;
   }
 }
 
 .section-title {
   font-size: 14px;
   font-weight: 600;
-  color: $primary-color;
-  margin-bottom: 20px;
+  color: var(--mc-text);
+  margin: 0 0 20px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -130,7 +131,6 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   span[nz-icon] {
     font-size: 16px;
-    color: $primary-color;
   }
 }
 
@@ -138,99 +138,70 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 // IMAGE CAROUSEL
 // =====================
 .image-card {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   position: relative;
-  border: 1px solid $border-color;
+}
 
-  ::ng-deep .ant-card-body {
-    padding: 0;
+:host .image-card ::ng-deep .ant-card-body {
+  padding: 0;
+}
+
+:host .image-card ::ng-deep .ant-carousel .slick-dots {
+  bottom: 16px;
+
+  li button {
+    background: rgba(255, 255, 255, 0.7);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: $transition-fast;
+    border: 1px solid rgba(0, 0, 0, 0.15);
   }
 
-  ::ng-deep .ant-carousel .slick-dots {
-    bottom: 20px;
-
-    li button {
-      background: rgba(255, 255, 255, 0.6);
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      transition: $transition-fast;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    li.slick-active button {
-      background: $white;
-      width: 24px;
-      border-radius: 4px;
-    }
+  li.slick-active button {
+    background: #ffffff;
+    width: 24px;
+    border-radius: 4px;
   }
 }
 
-// FIX: Wrapper con altezza definita
 .carousel-wrapper {
   position: relative;
   width: 100%;
   height: 560px;
   overflow: hidden;
+
+  @include focus-ring;
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 }
 
-// ✅ OTTIMIZZAZIONE IMMAGINI - Dettaglio Auto
 .carousel-image {
   height: 100%;
-  background: linear-gradient(135deg, #fafafa 0%, #e8e8e8 100%);
+  background: #eceff1;
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
   overflow: hidden;
-  
-  // Skeleton loader
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.3) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    animation: shimmer 2s infinite;
-    z-index: 1;
-  }
 
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
-    opacity: 0;
-    z-index: 2;
-    
-    // Progressive enhancement
-    &[loading="eager"],
-    &[loading="lazy"]:not([src=""]) {
-      opacity: 1;
-    }
-    
-    &:hover {
-      transform: scale(1.03);
-    }
   }
 }
 
 .image-counter {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  top: 16px;
+  right: 16px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  color: $primary-color;
-  padding: 10px 18px;
-  border-radius: 2px;
+  color: var(--mc-text);
+  padding: 8px 14px;
+  border-radius: var(--mc-radius-sm);
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -255,28 +226,26 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   cursor: pointer;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+
+  @include focus-ring;
 
   &:hover {
     background: #ffffff;
-    transform: translateY(-50%) scale(1.1);
-  }
-
-  &:active {
-    transform: translateY(-50%) scale(1.05);
+    box-shadow: var(--mc-shadow-md);
   }
 
   span[nz-icon] {
     font-size: 20px;
-    color: #111;
+    color: var(--mc-text);
   }
 }
 
@@ -289,40 +258,14 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 // =====================
-// ANIMAZIONE SHIMMER
-// =====================
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-// =====================
-// OTTIMIZZAZIONI PERFORMANCE
-// =====================
-// Usa will-change per animazioni smooth
-.carousel-image img {
-  will-change: transform, opacity;
-}
-
-// =====================
 // PRICE
 // =====================
 .price-card {
-  margin-bottom: 32px;
-  background: $white;
-  border: 1px solid $border-color;
+  margin-bottom: 24px;
+}
 
-  ::ng-deep .ant-card-body {
-    padding: 32px 28px;
-  }
-
-  &:hover {
-    box-shadow: $shadow-md;
-  }
+:host .price-card ::ng-deep .ant-card-body {
+  padding: 28px;
 }
 
 .price-section {
@@ -331,7 +274,7 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
 .price-label {
   font-size: 11px;
-  color: $text-light;
+  color: var(--mc-text-muted);
   text-transform: uppercase;
   letter-spacing: 2px;
   font-weight: 600;
@@ -342,15 +285,22 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 .price-value {
   font-size: 38px;
   font-weight: 600;
-  color: $primary-color;
+  color: var(--mc-text);
   line-height: 1;
   margin: 12px 0;
   letter-spacing: -1px;
+
+  &.price-on-request {
+    font-size: 24px;
+    letter-spacing: 0;
+    line-height: 1.2;
+    color: var(--mc-text-muted);
+  }
 }
 
 .price-subtitle {
   font-size: 13px;
-  color: $text-light;
+  color: var(--mc-text-muted);
   display: block;
   margin-top: 8px;
   letter-spacing: 0.5px;
@@ -360,32 +310,30 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 // DETAILS
 // =====================
 .details-card {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1px;
-  background: $border-color;
-  border: 1px solid $border-color;
+  background: var(--mc-border);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-sm);
+  overflow: hidden;
+  margin: 0;
 }
 
 .detail-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: $white;
-  padding: 24px;
-  transition: $transition-base;
-
-  &:hover {
-    background: $bg-light;
-  }
+  gap: 6px;
+  background: var(--mc-surface);
+  padding: 20px;
 
   .detail-label {
-    font-size: 10px;
-    color: $text-light;
+    font-size: 11px;
+    color: var(--mc-text-muted);
     text-transform: uppercase;
     letter-spacing: 1px;
     font-weight: 600;
@@ -394,8 +342,9 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   .detail-value {
     font-size: 16px;
     font-weight: 600;
-    color: $primary-color;
+    color: var(--mc-text);
     line-height: 1.3;
+    margin: 0;
   }
 }
 
@@ -403,23 +352,23 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 // DESCRIPTION
 // =====================
 .description-card {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .description-content {
   font-size: 15px;
   line-height: 1.7;
-  color: $text-normal;
+  color: var(--mc-text);
 
   p {
     margin-bottom: 14px;
+    white-space: pre-line; // rispetta gli a capo inseriti nella descrizione
 
     &:last-child {
       margin-bottom: 0;
     }
 
     strong {
-      color: $primary-color;
       font-weight: 600;
     }
   }
@@ -430,183 +379,253 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 // =====================
 .actions-card {
   position: sticky;
-  top: 116px;
-  border: 1px solid $border-color;
-
-  &:hover {
-    box-shadow: $shadow-md;
-  }
+  top: calc(var(--mc-header-h, 81px) + 16px);
 }
 
 .contact-info-box {
-  background: $bg-light;
-  padding: 20px;
-  border-left: 3px solid $primary-color;
-  border-radius: 0;
-  margin-bottom: 24px;
+  background: var(--mc-bg);
+  padding: 16px 20px;
+  border-left: 3px solid var(--mc-primary);
+  border-radius: 0 var(--mc-radius-sm) var(--mc-radius-sm) 0;
+  margin-bottom: 20px;
 
   .contact-message {
     margin: 0;
-    font-size: 13px;
-    color: $text-normal;
+    font-size: 14px;
+    color: var(--mc-text);
     line-height: 1.6;
-    font-weight: 400;
   }
 }
 
 .actions-buttons {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .btn-phone,
+.btn-whatsapp,
+.btn-email,
+.cta-call,
+.cta-whatsapp {
+  height: 52px;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: var(--mc-radius-sm);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+
+  @include focus-ring;
+
+  span[nz-icon] {
+    font-size: 16px;
+  }
+}
+
+// Chiama: azione principale
+.btn-phone,
+.cta-call {
+  background: var(--mc-primary);
+  border: 2px solid var(--mc-primary);
+  color: #ffffff;
+
+  &:hover,
+  &:focus {
+    background: var(--mc-primary-hover);
+    border-color: var(--mc-primary-hover);
+    color: #ffffff;
+  }
+}
+
+// WhatsApp: verde riconoscibile, con contrasto sufficiente per il testo bianco
+.btn-whatsapp,
+.cta-whatsapp {
+  background: var(--mc-success);
+  border: 2px solid var(--mc-success);
+  color: #ffffff;
+
+  &:hover,
+  &:focus {
+    background: var(--mc-success-hover);
+    border-color: var(--mc-success-hover);
+    color: #ffffff;
+  }
+}
+
+// Email: azione secondaria
 .btn-email {
-  border: 2px solid $primary-color;
-  height: 52px;
-  font-weight: 600;
-  font-size: 13px;
-  transition: $transition-base;
-  border-radius: 0;
-  color: $primary-color;
-  background: $white;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  background: var(--mc-surface);
+  border: 2px solid var(--mc-primary);
+  color: var(--mc-primary);
 
-  &:hover {
-    background: $primary-color;
-    color: $white;
-    transform: translateY(-2px);
-    box-shadow: $shadow-md;
+  &:hover,
+  &:focus {
+    background: var(--mc-primary);
+    border-color: var(--mc-primary);
+    color: #ffffff;
   }
+}
 
-  &:active {
+// Barra fissa in fondo allo schermo (solo layout a colonna singola)
+.mobile-cta-bar {
+  display: none;
+}
+
+// =====================
+// SEGNAPOSTO DI CARICAMENTO
+// =====================
+.skeleton-pill,
+.skeleton-line,
+.skeleton-block {
+  background: #e9edf0;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-pill {
+  width: 140px;
+  height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.skeleton-line.title {
+  width: min(320px, 60%);
+  height: 28px;
+  border-radius: 6px;
+}
+
+.skeleton-block {
+  border-radius: var(--mc-radius);
+  margin-bottom: 24px;
+
+  &.gallery { height: 560px; }
+  &.price { height: 140px; }
+  &.details { height: 300px; }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+// =====================
+// ANIMAZIONI
+// =====================
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
-
-  span[nz-icon] {
-    font-size: 16px;
-  }
-}
-
-.btn-whatsapp {
-  background: $primary-color;
-  border: 2px solid $primary-color;
-  color: $white;
-  height: 52px;
-  font-weight: 600;
-  font-size: 13px;
-  transition: $transition-base;
-  border-radius: 0;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-
-  &:hover {
-    background: lighten($primary-color, 10%);
-    border-color: lighten($primary-color, 10%);
-    transform: translateY(-2px);
-    box-shadow: $shadow-md;
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  span[nz-icon] {
-    font-size: 16px;
-  }
 }
 
 // =====================
-// RESPONSIVE IMAGES
-// =====================
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-// Ottimizzazione per dispositivi con connessione lenta
-@media (prefers-reduced-data: reduce) {
-  .carousel-image img {
-    image-rendering: auto;
-  }
-}
-
-// =====================
-// DARK MODE SUPPORT
-// =====================
-@media (prefers-color-scheme: dark) {
-  .carousel-image {
-    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-  }
-}
-
-// =====================
-// PRINT STYLES
+// STAMPA
 // =====================
 @media print {
   .carousel-image img {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  .mobile-cta-bar,
+  .carousel-arrow {
+    display: none !important;
+  }
 }
 
 // =====================
-// ACCESSIBILITÀ
+// MOVIMENTO RIDOTTO
 // =====================
-// Rispetta le preferenze di riduzione movimento
 @media (prefers-reduced-motion: reduce) {
-  .carousel-image img {
-    transition: none;
+  .content,
+  .skeleton-pill,
+  .skeleton-line,
+  .skeleton-block {
     animation: none;
   }
-  
-  @keyframes shimmer {
-    0%, 100% {
-      transform: translateX(0);
-    }
+
+  .back-link,
+  .carousel-arrow {
+    transition: none;
   }
 }
 
 // =====================
 // RESPONSIVE
 // =====================
+@media (max-width: 991px) {
+  .actions-card {
+    position: static;
+
+    // Chiama e WhatsApp sono già nella barra fissa: nella scheda resta solo l'email
+    .btn-phone,
+    .btn-whatsapp {
+      display: none;
+    }
+  }
+
+  // La barra resta "attaccata" al bordo inferiore finché il contenuto è in vista
+  // e scorre via insieme alla pagina senza coprire il footer del sito.
+  .mobile-cta-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--mc-border);
+    box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.08);
+
+    .cta-call,
+    .cta-whatsapp {
+      flex: 1;
+      height: 48px;
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .detail-header-content {
-    padding: 20px 24px;
+    padding: 14px 16px;
+    gap: 12px;
   }
 
   .detail-title {
     font-size: 20px;
   }
 
+  .detail-subtitle {
+    font-size: 13px;
+  }
+
   .back-link {
-    width: 40px;
     height: 40px;
-
-    span[nz-icon] {
-      font-size: 18px;
-    }
+    padding: 0 14px 0 10px;
+    font-size: 13px;
   }
 
-  // FIX: Altezza carousel per mobile
+  // Altezza proporzionale alla larghezza (le foto sono 3:2), senza bande vuote
   .carousel-wrapper {
-    height: 320px;
+    height: clamp(220px, 66vw, 460px);
   }
 
-  .carousel-image {
-    height: 100%;
+  .skeleton-block.gallery {
+    height: clamp(220px, 66vw, 460px);
   }
 
   .image-counter {
-    top: 16px;
-    right: 16px;
-    padding: 8px 14px;
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
     font-size: 12px;
   }
 
-  // Frecce più piccole su mobile
   .carousel-arrow {
     width: 40px;
     height: 40px;
@@ -626,45 +645,41 @@ img {
 
   .price-value {
     font-size: 32px;
+
+    &.price-on-request {
+      font-size: 22px;
+    }
   }
 
+  // Dettagli su una colonna come elenco "etichetta … valore"
   .detail-grid {
     grid-template-columns: 1fr;
     gap: 0;
     border: none;
     background: transparent;
+    border-radius: 0;
   }
 
   .detail-item {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid $border-color;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--mc-border);
     background: transparent;
 
     &:last-child {
       border-bottom: none;
     }
 
-    &:hover {
-      background: transparent;
-    }
-
     .detail-label {
       font-size: 13px;
-      margin: 0;
     }
 
     .detail-value {
       font-size: 14px;
-      font-weight: 600;
       text-align: right;
     }
-  }
-
-  .actions-card {
-    position: static;
   }
 
   .section-title {
@@ -672,72 +687,14 @@ img {
   }
 
   .container {
-    padding: 24px 20px;
+    padding: 16px 16px 24px;
   }
 
-  ::ng-deep .ant-card .ant-card-body {
-    padding: 24px;
-  }
-}
-
-// =====================
-// ANIMAZIONI
-// =====================
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-// =====================
-// VISIBILITÀ DESKTOP / MOBILE
-// =====================
-.desktop-only {
-  display: block;
-}
-
-.mobile-only {
-  display: none;
-}
-
-@media (max-width: 991px) {
-  .desktop-only {
-    display: none !important;
+  :host ::ng-deep .ant-card .ant-card-body {
+    padding: 20px;
   }
 
-  .mobile-only {
-    display: block !important;
-  }
-}
-
-// =====================
-// LOADING STATE
-// =====================
-::ng-deep .ant-spin-container {
-  min-height: 100vh;
-}
-
-// =====================
-// FALLBACK PER BROWSER LEGACY
-// =====================
-@supports not (object-fit: cover) {
-  .carousel-image img {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
+  :host .image-card ::ng-deep .ant-card-body {
+    padding: 0;
   }
 }

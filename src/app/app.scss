@@ -1,4 +1,63 @@
-// ========== LAYOUT FIX ==========
+// ========== DESIGN TOKENS ==========
+// Definiti sull'host di <app-root>: sono ereditati da tutte le pagine
+// (home, dettaglio...) così colori, raggi e ombre restano coerenti.
+:host {
+  display: block;
+
+  --mc-primary: #2c3e50;
+  --mc-primary-hover: #3d546b;
+  --mc-text: #1f2d3a;
+  --mc-text-muted: #5b6874;      // contrasto AA su bianco e su --mc-bg
+  --mc-border: #e3e7ea;
+  --mc-bg: #f6f7f9;
+  --mc-surface: #ffffff;
+  --mc-success: #138040;         // WhatsApp, contrasto AA con testo bianco
+  --mc-success-hover: #0f6a35;
+  --mc-focus: #1677ff;
+
+  --mc-radius-sm: 8px;
+  --mc-radius: 12px;
+  --mc-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --mc-shadow-md: 0 6px 18px rgba(16, 24, 40, 0.1);
+
+  // Altezza dell'header sticky: serve alle pagine per posizionare elementi sticky sotto di esso
+  --mc-header-h: 81px;
+
+  @media (max-width: 768px) {
+    --mc-header-h: 69px;
+  }
+}
+
+@mixin focus-ring($color: var(--mc-focus)) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 2px;
+  }
+}
+
+// ========== ACCESSIBILITÀ ==========
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--mc-primary);
+  color: #ffffff;
+  border-radius: var(--mc-radius-sm);
+  text-decoration: none;
+  transition: top 0.15s ease;
+
+  &:focus {
+    top: 8px;
+  }
+}
+
+.main-content:focus {
+  outline: none; // il focus programmatico del "vai al contenuto" non deve mostrare un riquadro
+}
+
+// ========== LAYOUT ==========
 .app-layout {
   min-height: 100vh;
   display: flex;
@@ -8,24 +67,23 @@
 .main-content {
   flex: 1;
   padding: 0;
-  background: #f8f9fa;
+  background: var(--mc-bg);
 }
 
 // ========== HEADER ==========
 .main-header {
-  background: #ffffff;
-  padding: 12px 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: var(--mc-surface);
+  padding: 8px 0;
+  box-shadow: var(--mc-shadow-sm);
   position: sticky;
   top: 0;
   z-index: 100;
   height: auto;
   line-height: normal;
-  border-bottom: 1px solid #e8e8e8;
-  transition: all 0.3s ease;
+  border-bottom: 1px solid var(--mc-border);
 
   @media (max-width: 768px) {
-    padding: 10px 0;
+    padding: 6px 0;
   }
 }
 
@@ -36,16 +94,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 70px;
+  min-height: 64px;
   gap: 20px;
 
   @media (max-width: 992px) {
-    min-height: 65px;
     gap: 16px;
   }
 
   @media (max-width: 768px) {
-    min-height: 60px;
+    min-height: 56px;
     padding: 0 16px;
     gap: 12px;
   }
@@ -56,43 +113,36 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  
+
   a {
     display: flex;
     align-items: center;
     text-decoration: none;
     cursor: pointer;
-    
+    border-radius: var(--mc-radius-sm);
+
+    @include focus-ring;
+
     img {
-      height: 70px;
+      height: 56px;
       width: auto;
       max-width: 280px;
       object-fit: contain;
-      transition: all 0.2s ease;
       display: block;
-      
-      &:hover {
-        transform: scale(1.02);
-      }
-      
-      @media (max-width: 1200px) {
-        height: 65px;
-        max-width: 260px;
-      }
-      
+
       @media (max-width: 992px) {
-        height: 60px;
+        height: 52px;
         max-width: 240px;
       }
-      
+
       @media (max-width: 768px) {
-        height: 55px;
-        max-width: 220px;
+        height: 44px;
+        max-width: 200px;
       }
-      
+
       @media (max-width: 480px) {
-        height: 48px;
-        max-width: 190px;
+        height: 40px;
+        max-width: 170px;
       }
     }
   }
@@ -106,11 +156,11 @@
 .contact-info {
   display: flex;
   align-items: center;
-  gap: 32px;
-  flex-shrink: 1; // Permette di ridursi se necessario
+  gap: 24px;
+  flex-shrink: 1;
 
   @media (max-width: 1200px) {
-    gap: 20px;
+    gap: 12px;
   }
 
   @media (max-width: 992px) {
@@ -121,32 +171,32 @@
 .contact-item {
   display: flex;
   flex-direction: column;
-  align-items: center; // Cambiato da flex-start a center
+  align-items: center;
   gap: 2px;
-  color: #2c3e50;
+  color: var(--mc-text);
   text-decoration: none;
-  transition: all 0.2s ease;
-  padding: 10px 14px;
-  border-radius: 8px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 6px 14px;
+  border-radius: var(--mc-radius-sm);
   min-width: 150px;
   flex-shrink: 0;
-  text-align: center; // Aggiunto per centrare il testo
+  text-align: center;
+
+  @include focus-ring;
 
   &:hover {
-    background: #f8f9fa;
-    transform: translateY(-2px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    background: var(--mc-bg);
+    box-shadow: var(--mc-shadow-sm);
   }
 
-  i {
-    font-size: 22px;
-    color: #2c3e50;
-    margin-bottom: 4px;
+  [nz-icon] {
+    font-size: 20px;
+    margin-bottom: 2px;
   }
 
   .contact-label {
     font-size: 11px;
-    color: #7f8c8d;
+    color: var(--mc-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     font-weight: 600;
@@ -154,20 +204,21 @@
 
   .contact-value {
     font-size: 15px;
-    color: #2c3e50;
+    color: var(--mc-text);
     font-weight: 600;
   }
 
+  // Sotto i 1200px restano solo le icone: il nome accessibile arriva da aria-label
   @media (max-width: 1200px) {
     min-width: auto;
     padding: 10px;
-    
+
     .contact-label,
     .contact-value {
       display: none;
     }
 
-    i {
+    [nz-icon] {
       font-size: 24px;
       margin-bottom: 0;
     }
@@ -184,36 +235,33 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
-.contact-whatsapp {
-  &:hover {
-    background: rgba(37, 211, 102, 0.08) !important;
-    
-    i, .brand-icon {
-      color: #25D366;
-    }
+.contact-whatsapp:hover {
+  background: rgba(37, 211, 102, 0.1) !important;
+
+  [nz-icon],
+  .brand-icon {
+    color: var(--mc-success);
   }
 }
 
-.contact-facebook {
-  &:hover {
-    background: rgba(24, 119, 242, 0.08) !important;
-    
-    i, .brand-icon {
-      color: #1877F2;
-    }
+.contact-facebook:hover {
+  background: rgba(24, 119, 242, 0.08) !important;
+
+  [nz-icon],
+  .brand-icon {
+    color: #1877f2;
   }
 }
 
-.contact-instagram {
-  &:hover {
-    background: rgba(225, 48, 108, 0.08) !important;
-    
-    i, .brand-icon {
-      color: #E1306C;
-    }
+.contact-instagram:hover {
+  background: rgba(225, 48, 108, 0.08) !important;
+
+  [nz-icon],
+  .brand-icon {
+    color: #e1306c;
   }
 }
 
@@ -235,34 +283,26 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #f8f9fa;
-  color: #2c3e50;
+  background: var(--mc-bg);
+  color: var(--mc-text);
   text-decoration: none;
-  transition: all 0.3s ease;
-  border: 1px solid #e8e8e8;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+  border: 1px solid var(--mc-border);
   flex-shrink: 0;
+
+  @include focus-ring;
 
   &:active {
     transform: scale(0.95);
   }
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    background: #ffffff;
+    box-shadow: var(--mc-shadow-md);
+    background: var(--mc-surface);
   }
 
-  i {
+  [nz-icon] {
     font-size: 20px;
-  }
-
-  @media (max-width: 576px) {
-    width: 42px;
-    height: 42px;
-
-    i {
-      font-size: 19px;
-    }
   }
 }
 
@@ -270,34 +310,21 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-
-  @media (max-width: 576px) {
-    width: 19px;
-    height: 19px;
-  }
 }
 
 .contact-bar-whatsapp {
-  background: #f8f9fa;
-  border-color: #e8e8e8;
-  
-  .contact-bar-icon {
-    color: #2c3e50;
-  }
-
   &:hover {
-    background: #ffffff;
-    border-color: #25D366;
-    
+    border-color: var(--mc-success);
+
     .contact-bar-icon {
-      color: #25D366;
+      color: var(--mc-success);
     }
   }
 }
 
 // ========== FOOTER ==========
 .footer-section {
-  background: #2c3e50;
+  background: var(--mc-primary);
   color: #ffffff;
   padding: 48px 0;
 
@@ -324,7 +351,7 @@
 
   .footer-details {
     margin: 0;
-    color: rgba(255, 255, 255, 0.75);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 14px;
     line-height: 1.6;
   }
@@ -335,13 +362,16 @@
     gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
-    margin-top: 8px;
 
     a {
-      color: rgba(255, 255, 255, 0.85);
-      text-decoration: none;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: underline;
+      text-underline-offset: 3px;
       font-size: 14px;
-      transition: color 0.3s ease;
+      transition: color 0.2s ease;
+      border-radius: 4px;
+
+      @include focus-ring(#ffffff);
 
       &:hover {
         color: #ffffff;
@@ -349,7 +379,7 @@
     }
 
     .separator {
-      color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.4);
     }
   }
 
@@ -373,13 +403,13 @@
 // ========== FOOTER SOCIAL (SOLO MOBILE) ==========
 .footer-social {
   display: none;
-  
+
   @media (max-width: 992px) {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 16px;
-    margin-top: 24px;
+    margin-top: 8px;
   }
 }
 
@@ -390,13 +420,14 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
   border: 2px solid transparent;
 
+  @include focus-ring(#ffffff);
+
   &:hover {
-    transform: translateY(-4px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
@@ -405,34 +436,33 @@
   width: 24px;
   height: 24px;
   flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.95);
 }
 
-.footer-facebook {
-  &:hover {
-    background: #1877F2;
-    border-color: #1877F2;
-  }
+.footer-facebook:hover {
+  background: #1877f2;
+  border-color: #1877f2;
 
   .footer-social-icon {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  &:hover .footer-social-icon {
-    color: white;
+    color: #ffffff;
   }
 }
 
-.footer-instagram {
-  &:hover {
-    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    border-color: #e1306c;
-  }
+.footer-instagram:hover {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-color: #e1306c;
 
   .footer-social-icon {
-    color: rgba(255, 255, 255, 0.9);
+    color: #ffffff;
   }
+}
 
-  &:hover .footer-social-icon {
-    color: white;
+// ========== MOVIMENTO RIDOTTO ==========
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

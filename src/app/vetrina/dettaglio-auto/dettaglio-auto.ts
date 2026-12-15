@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, ViewChild, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ViewChild, HostListener } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
 
@@ -9,49 +10,35 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzTagModule } from 'ng-zorro-antd/tag';
-import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
-import { NzDividerModule } from 'ng-zorro-antd/divider';
-import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel';
-import { NzStatisticModule } from 'ng-zorro-antd/statistic';
-import { NzPageHeaderModule } from 'ng-zorro-antd/page-header';
 import { NzResultModule } from 'ng-zorro-antd/result';
-import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
-import { NzFormModule } from 'ng-zorro-antd/form';
-import { NzInputModule } from 'ng-zorro-antd/input';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzAlertModule } from 'ng-zorro-antd/alert';
+
+// Segnaposto inline: nessuna dipendenza da servizi esterni
+const PLACEHOLDER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+  '<rect width="800" height="600" fill="#eef0f2"/>' +
+  '<text x="400" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#5b6874">Foto non disponibile</text>' +
+  '</svg>';
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PLACEHOLDER_SVG);
 
 @Component({
   selector: 'app-dettaglio-auto',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
     NzCardModule,
     NzGridModule,
     NzButtonModule,
     NzIconModule,
-    NzTagModule,
-    NzDescriptionsModule,
-    NzDividerModule,
-    NzSpinModule,
     NzCarouselModule,
-    NzStatisticModule,
-    NzPageHeaderModule,
-    NzResultModule,
-    NzModalModule,
-    NzFormModule,
-    NzInputModule,
-    NzAlertModule
+    NzResultModule
   ],
   templateUrl: './dettaglio-auto.html',
   styleUrls: ['./dettaglio-auto.scss']
 })
-export class DettaglioAutoComponent implements OnInit {
+export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
   @ViewChild('carousel', { static: false })
   carousel!: NzCarouselComponent;
@@ -60,19 +47,24 @@ export class DettaglioAutoComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private location = inject(Location);
-  private modal = inject(NzModalService);
   private message = inject(NzMessageService);
   private fb = inject(FormBuilder);
   private imageOptimizer = inject(ImageOptimizationService);
+  private title = inject(Title);
+  private meta = inject(Meta);
 
   auto: Auto | null = null;
   autoId: number = 0;
   loading = true;
-  
+
   // Dati vetrina
   prezzoVetrina: number = 0;
   descrizioneVetrina: string = '';
-  
+
+  // Dati già formattati per il template
+  specs: { label: string; value: string }[] = [];
+  riepilogo = '';
+
   // Form contatto
   formContatto: FormGroup;
   sendingMessage = false;
@@ -81,15 +73,15 @@ export class DettaglioAutoComponent implements OnInit {
   images: string[] = [];
   imagesOptimized: string[] = []; // ✅ Immagini ottimizzate
   immaginePrincipale: string = '';
-  
+  currentSlide = 0;
+
   // Configurazione carousel
   carouselEffect: 'scrollx' | 'fade' = 'scrollx';
   carouselAutoPlay = false;
-  
-  // Device detection
-  isMobile = false;
 
-  private readonly PLACEHOLDER_IMAGE = 'https://via.placeholder.com/800x600/f0f0f0/666666?text=Nessuna+Immagine';
+  // Device detection
+  isMobile = false;   // < 768px: sceglie la risoluzione delle immagini
+  isCompact = false;  // < 992px: layout a colonna singola (stesso breakpoint del CSS)
 
   constructor() {
     this.formContatto = this.fb.group({
@@ -98,18 +90,24 @@ export class DettaglioAutoComponent implements OnInit {
       telefono: ['', Validators.required],
       messaggio: ['', Validators.required]
     });
-    
+
     this.detectDevice();
   }
 
   @HostListener('window:resize')
   onResize() {
+    const eraMobile = this.isMobile;
     this.detectDevice();
-    this.optimizeImages();
+    // Ricalcola le immagini solo quando si passa da mobile a desktop (o viceversa),
+    // non a ogni pixel di resize: evita di ridisegnare la galleria di continuo.
+    if (eraMobile !== this.isMobile) {
+      this.optimizeImages();
+    }
   }
 
   private detectDevice() {
     this.isMobile = window.innerWidth < 768;
+    this.isCompact = window.innerWidth < 992;
   }
 
   nextSlide(): void {
@@ -118,6 +116,10 @@ export class DettaglioAutoComponent implements OnInit {
 
   prevSlide(): void {
     this.carousel?.pre();
+  }
+
+  onSlideChange(index: number): void {
+    this.currentSlide = index;
   }
 
   ngOnInit() {
@@ -130,17 +132,25 @@ export class DettaglioAutoComponent implements OnInit {
     });
   }
 
+  ngOnDestroy() {
+    this.meta.removeTag("name='robots'");
+  }
+
   async caricaDettaglio() {
     this.loading = true;
+    this.currentSlide = 0;
     try {
       const vetrina = await this.gestione.loadVetrinaByAuto(this.autoId);
-      
+
       if (!vetrina) {
-        console.error('❌ Dati vetrina non trovati');
         this.auto = null;
         this.loading = false;
+        this.title.setTitle('Auto non trovata | M&C Auto');
+        this.meta.updateTag({ name: 'robots', content: 'noindex' });
         return;
       }
+
+      this.meta.removeTag("name='robots'");
 
       this.auto = {
         id: vetrina.autoId,
@@ -159,18 +169,22 @@ export class DettaglioAutoComponent implements OnInit {
       this.descrizioneVetrina = vetrina.descrizione || '';
       this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
+      this.preparaDatiVisualizzazione(this.auto);
+      this.aggiornaMetaTag(this.auto);
+
+      this.images = [];
       if (vetrina.immagini && vetrina.immagini.length > 0) {
         this.images = vetrina.immagini
           .sort((a, b) => (a.ordine || 0) - (b.ordine || 0))
           .map(img => img.urlImmagine)
           .filter(url => url && url.trim() !== '');
       }
-      
+
       if (this.images.length === 0) {
         if (this.immaginePrincipale) {
           this.images = [this.immaginePrincipale];
         } else {
-          this.images = [this.PLACEHOLDER_IMAGE];
+          this.images = [PLACEHOLDER_IMAGE];
         }
       }
 
@@ -178,28 +192,59 @@ export class DettaglioAutoComponent implements OnInit {
       this.optimizeImages();
 
       // ✅ Preload prima immagine
-      if (this.imagesOptimized.length > 0) {
+      if (this.imagesOptimized.length > 0 && this.imagesOptimized[0] !== PLACEHOLDER_IMAGE) {
         this.imageOptimizer.preloadImage(this.imagesOptimized[0]).catch(err => {
-          console.warn('⚠️ Preload fallito:', err);
+          console.warn('Preload fallito:', err);
         });
       }
 
-      console.log('✅ Dettaglio auto caricato:', {
-        auto: `${this.auto.marca} ${this.auto.modello}`,
-        prezzo: this.prezzoVetrina,
-        immagini: this.images.length,
-        ottimizzate: this.imagesOptimized.length,
-        descrizione: this.descrizioneVetrina ? 'Presente' : 'Assente'
-      });
-
     } catch (error) {
-      console.error('❌ Errore caricamento dettaglio:', error);
-      this.images = [this.PLACEHOLDER_IMAGE];
-      this.imagesOptimized = [this.PLACEHOLDER_IMAGE];
+      console.error('Errore caricamento dettaglio:', error);
+      this.images = [PLACEHOLDER_IMAGE];
+      this.imagesOptimized = [PLACEHOLDER_IMAGE];
       this.auto = null;
     } finally {
       this.loading = false;
     }
+  }
+
+  /** Prepara una volta sola le voci della scheda e il riepilogo sotto il titolo. */
+  private preparaDatiVisualizzazione(auto: Auto) {
+    const km = auto.chilometraggio
+      ? `${auto.chilometraggio.toLocaleString('it-IT')} km`
+      : '';
+    const anno = auto.annoImmatricolazione ? String(auto.annoImmatricolazione) : '';
+
+    this.specs = [
+      { label: 'Marca', value: auto.marca || '—' },
+      { label: 'Modello', value: auto.modello || '—' },
+      { label: 'Anno', value: anno || '—' },
+      { label: 'Carburante', value: auto.carburante || '—' },
+      { label: 'Chilometri', value: km || '0 km' },
+      { label: 'Cambio', value: auto.tipoCambio || '—' }
+    ];
+
+    this.riepilogo = [anno, km, auto.carburante, auto.tipoCambio].filter(Boolean).join(' · ');
+  }
+
+  /** Titolo e descrizione della pagina specifici per ogni veicolo (utili ai motori di ricerca). */
+  private aggiornaMetaTag(auto: Auto) {
+    const nome = `${auto.marca} ${auto.modello}`.trim();
+    const anno = auto.annoImmatricolazione ? ` ${auto.annoImmatricolazione}` : '';
+    this.title.setTitle(`${nome}${anno} | M&C Auto Porto Mantovano`);
+
+    const caratteristiche = [
+      nome,
+      auto.annoImmatricolazione ? `anno ${auto.annoImmatricolazione}` : '',
+      auto.chilometraggio ? `${auto.chilometraggio.toLocaleString('it-IT')} km` : '',
+      auto.carburante,
+      auto.tipoCambio ? `cambio ${auto.tipoCambio.toLowerCase()}` : ''
+    ].filter(Boolean).join(', ');
+
+    this.meta.updateTag({
+      name: 'description',
+      content: `${caratteristiche}. Foto e dettagli: contatta M&C Auto a Porto Mantovano (MN).`
+    });
   }
 
   /**
@@ -209,17 +254,11 @@ export class DettaglioAutoComponent implements OnInit {
     if (this.images.length === 0) return;
 
     this.imagesOptimized = this.images.map(url => {
-      if (url === this.PLACEHOLDER_IMAGE) return url;
-      
-      return this.isMobile 
+      if (url === PLACEHOLDER_IMAGE) return url;
+
+      return this.isMobile
         ? this.imageOptimizer.getCarouselImageMobile(url)
         : this.imageOptimizer.getCarouselImage(url);
-    });
-
-    console.log('🖼️ Immagini ottimizzate:', {
-      originali: this.images.length,
-      ottimizzate: this.imagesOptimized.length,
-      mobile: this.isMobile
     });
   }
 
@@ -227,21 +266,44 @@ export class DettaglioAutoComponent implements OnInit {
    * ✅ Genera srcset per immagini responsive
    */
   getImageSrcSet(url: string): string {
-    if (url === this.PLACEHOLDER_IMAGE) return '';
-    
+    if (url === PLACEHOLDER_IMAGE) return '';
+
     return this.imageOptimizer.generateSrcSet(url, 'carousel');
   }
 
+  /** Se una foto non si carica mostra il segnaposto (e non riprova all'infinito) */
+  onImageError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    if (img.src === PLACEHOLDER_IMAGE) {
+      return;
+    }
+    img.removeAttribute('srcset');
+    img.src = PLACEHOLDER_IMAGE;
+  }
+
+  /**
+   * Torna all'elenco. Se la pagina è stata aperta direttamente (es. da Google o da un link
+   * condiviso) "indietro" porterebbe fuori dal sito: in quel caso va alla vetrina.
+   */
   tornaIndietro() {
-    if (window.history.length > 1) {
+    const navigationId = (window.history.state?.navigationId ?? 1) as number;
+    if (navigationId > 1) {
       this.location.back();
     } else {
-      this.router.navigate(['/home']);
+      this.vaiAllaVetrina();
     }
+  }
+
+  vaiAllaVetrina() {
+    this.router.navigate(['/home']);
   }
 
   getPrezzoVendita(): number {
     return this.prezzoVetrina;
+  }
+
+  get hasPrezzo(): boolean {
+    return this.prezzoVetrina > 0;
   }
 
   chiamaOra() {
@@ -250,23 +312,26 @@ export class DettaglioAutoComponent implements OnInit {
   }
 
   inviaEmail(): void {
-    const email = 'info@mc-auto.com'; 
-    const subject = 'Richiesta informazioni';
+    const email = 'info@mc-auto.com';
+    const veicolo = this.auto
+      ? `: ${this.auto.marca} ${this.auto.modello}${this.auto.annoImmatricolazione ? ' (' + this.auto.annoImmatricolazione + ')' : ''}`
+      : '';
+    const subject = `Richiesta informazioni${veicolo}`;
     const body = '';
-    
+
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   inviaWhatsApp() {
     if (!this.auto) return;
-    
+
     const telefono = '393341966609';
     const messaggio = encodeURIComponent(
       `Ciao! Sono interessato/a a ${this.auto.marca} ${this.auto.modello} (${this.auto.annoImmatricolazione}). ` +
       `Vorrei avere maggiori informazioni. Grazie!`
     );
-    
-    window.open(`https://wa.me/${telefono}?text=${messaggio}`, '_blank');
+
+    window.open(`https://wa.me/${telefono}?text=${messaggio}`, '_blank', 'noopener');
   }
 
   async inviaRichiesta() {
@@ -278,17 +343,17 @@ export class DettaglioAutoComponent implements OnInit {
     this.sendingMessage = true;
     try {
       const formValue = this.formContatto.value;
-      
+
       console.log('📧 Richiesta contatto:', {
         auto: this.auto,
         contatto: formValue
       });
 
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       this.message.success('Richiesta inviata con successo! Ti contatteremo presto.');
       this.formContatto.reset();
-      
+
     } catch (error) {
       console.error('❌ Errore invio richiesta:', error);
       this.message.error('Errore durante l\'invio della richiesta');

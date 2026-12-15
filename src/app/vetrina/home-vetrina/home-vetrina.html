@@ -1,7 +1,7 @@
-<!-- Header con titolo sobrio -->
+<!-- Intestazione pagina -->
 <div class="page-header">
   <div class="container">
-    <h2 class="page-title">La tua prossima auto ti aspetta</h2>
+    <h1 class="page-title">La tua prossima auto ti aspetta</h1>
     <p class="page-subtitle">Un assortimento in continua evoluzione. Trova oggi il mezzo perfetto per le tue esigenze.</p>
   </div>
 </div>
@@ -10,12 +10,14 @@
 <div class="filters-section">
   <div class="container">
     <nz-card class="filters-card" [nzBordered]="false">
-      <nz-row [nzGutter]="[16, 16]" nzAlign="middle">
-        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="10">
+      <nz-row [nzGutter]="[16, 16]" nzAlign="middle" role="search">
+        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="14">
           <nz-input-group [nzPrefix]="prefixIconSearch" nzSize="large">
-            <input 
-              nz-input 
-              type="text" 
+            <input
+              nz-input
+              type="search"
+              autocomplete="off"
+              aria-label="Cerca per marca o modello"
               placeholder="Cerca marca o modello..."
               [(ngModel)]="searchText"
               (ngModelChange)="applicaFiltri()" />
@@ -25,151 +27,230 @@
           </ng-template>
         </nz-col>
 
-        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
-          <nz-select 
+        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="10">
+          <nz-select
             nzSize="large"
             nzPlaceHolder="Tutte le marche"
             [(ngModel)]="selectedMarca"
             (ngModelChange)="applicaFiltri()"
             nzAllowClear
             style="width: 100%;">
-            <nz-option 
-              *ngFor="let marca of marche" 
-              [nzValue]="marca" 
+            <nz-option
+              *ngFor="let marca of marche"
+              [nzValue]="marca"
               [nzLabel]="marca">
             </nz-option>
           </nz-select>
         </nz-col>
 
-        <nz-col [nzXs]="24" [nzSm]="24" [nzMd]="6" *ngIf="searchText || selectedMarca">
-          <button 
-            nz-button 
-            nzSize="large"
-            nzType="default" 
-            (click)="resetFiltri()"
-            style="width: 100%;">
-            <span nz-icon nzType="redo" nzTheme="outline"></span>
-            Reset
-          </button>
-        </nz-col>
       </nz-row>
 
-      <div class="results-info" *ngIf="autoFiltrate.length > 0">
-        <span nz-icon nzType="car" nzTheme="outline"></span>
-        {{ autoDisponibiliCount + ' ' + (autoDisponibiliCount === 1 ? 'veicolo disponibile' : 'veicoli disponibili') }}
+      <div class="results-info" aria-live="polite" *ngIf="!loading && autoFiltrate.length > 0">
+        <span class="results-count">
+          <span nz-icon nzType="car" nzTheme="outline"></span>
+          {{ autoDisponibiliCount }} {{ autoDisponibiliCount === 1 ? 'veicolo disponibile' : 'veicoli disponibili' }}
+        </span>
+
+        <div class="results-tools">
+          <button
+            *ngIf="filtriAttivi"
+            type="button"
+            nz-button
+            nzType="link"
+            class="reset-link"
+            (click)="resetFiltri()">
+            <span nz-icon nzType="redo" nzTheme="outline"></span>
+            Azzera filtri
+          </button>
+
+          <span class="sort-label" id="sort-label">Ordina per</span>
+          <nz-select
+            class="sort-select"
+            aria-labelledby="sort-label"
+            [(ngModel)]="ordinamento"
+            (ngModelChange)="applicaFiltri()">
+            <nz-option
+              *ngFor="let opzione of opzioniOrdinamento"
+              [nzValue]="opzione.value"
+              [nzLabel]="opzione.label">
+            </nz-option>
+          </nz-select>
+        </div>
       </div>
     </nz-card>
   </div>
 </div>
 
-<!-- Griglia Auto -->
+<!-- Elenco auto -->
 <div class="auto-section">
   <div class="container">
-    <nz-spin [nzSpinning]="loading" nzSize="large">
-      
-      <!-- Griglia -->
-      <nz-row [nzGutter]="[24, 24]" *ngIf="!loading && autoFiltrate.length > 0">
-        <nz-col 
-          *ngFor="let auto of autoFiltrate; let i = index" 
-          [nzXs]="24" 
-          [nzSm]="12" 
-          [nzMd]="8" 
-          [nzLg]="8">
-          
-          <nz-card 
-            class="auto-card"
-            [class.venduta]="auto.stato === 'Venduta'"
-            nzHoverable
-            [nzBordered]="false"
-            [nzCover]="coverTemplate">
-            
-            <!-- Cover Image - ✅ OTTIMIZZATO con srcset e LCP priority -->
-            <ng-template #coverTemplate>
-              <div class="auto-image-wrapper">
-                <!-- ✅ MODIFICA: overlay diagonale se auto venduta -->
-                <div class="venduta-overlay" *ngIf="auto.stato === 'Venduta'">
-                  VENDUTA
-                </div>
-                <img 
+
+    <!-- Caricamento: segnaposto con la forma delle card -->
+    <nz-row
+      [nzGutter]="[24, 24]"
+      *ngIf="loading"
+      role="status"
+      aria-busy="true"
+      aria-label="Caricamento dei veicoli in corso">
+      <nz-col *ngFor="let segnaposto of skeletons" [nzXs]="24" [nzSm]="12" [nzMd]="8">
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton-image"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-line w-70"></div>
+            <div class="skeleton-line w-40 tall"></div>
+            <div class="skeleton-line w-100"></div>
+            <div class="skeleton-line w-100"></div>
+          </div>
+        </div>
+      </nz-col>
+    </nz-row>
+
+    <!-- Griglia -->
+    <nz-row [nzGutter]="[24, 24]" *ngIf="!loading && autoFiltrate.length > 0">
+      <nz-col
+        *ngFor="let auto of autoFiltrate; let i = index"
+        [nzXs]="24"
+        [nzSm]="12"
+        [nzMd]="8">
+
+        <nz-card
+          class="auto-card"
+          [class.venduta]="isVenduta(auto)"
+          nzHoverable
+          [nzBordered]="false"
+          [nzCover]="coverTemplate">
+
+          <!-- Immagine: ottimizzata con srcset e priorità LCP; cliccabile solo se l'auto è disponibile -->
+          <ng-template #coverTemplate>
+            <div class="auto-image-wrapper">
+              <div class="venduta-overlay" *ngIf="isVenduta(auto)">
+                VENDUTA
+              </div>
+              <a
+                class="auto-image-link"
+                [routerLink]="isVenduta(auto) ? null : ['/home/auto', auto.id]"
+                tabindex="-1"
+                aria-hidden="true">
+                <img
                   class="auto-image"
                   [alt]="auto.marca + ' ' + auto.modello"
                   [src]="getImageUrl(auto)"
                   [srcset]="getImageSrcSet(auto)"
-                  sizes="(max-width: 575px) 100vw, 
-                         (max-width: 767px) 50vw, 
-                         (max-width: 991px) 33.33vw, 
+                  sizes="(max-width: 575px) 100vw,
+                         (max-width: 767px) 50vw,
+                         (max-width: 991px) 33.33vw,
                          (max-width: 1199px) 400px,
                          450px"
                   [attr.loading]="getLoadingStrategy(i)"
                   [attr.fetchpriority]="getFetchPriority(i)"
-                  decoding="async" />
-              </div>
-            </ng-template>
+                  decoding="async"
+                  (error)="onImageError($event)" />
+              </a>
+            </div>
+          </ng-template>
 
-            <!-- Card Content -->
-            <div class="auto-info">
-              <h3 class="auto-title">{{ auto.marca }} {{ auto.modello }}</h3>
-              <div class="auto-price">
-                {{ auto.stato !== 'Venduta' 
-                    ? (getPrezzoVendita(auto) | currency:'EUR':'symbol':'1.0-0':'it-IT') 
-                    : '-' }}
-              </div>
+          <div class="auto-info">
+            <h2 class="auto-title">
+              <a
+                class="auto-title-link"
+                [routerLink]="isVenduta(auto) ? null : ['/home/auto', auto.id]">
+                {{ auto.marca }} {{ auto.modello }}
+              </a>
+            </h2>
+
+            <div class="auto-price">
+              <ng-container *ngIf="!isVenduta(auto); else prezzoVenduta">
+                <ng-container *ngIf="hasPrezzo(auto); else prezzoSuRichiesta">
+                  {{ getPrezzoVendita(auto) | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
+                </ng-container>
+                <ng-template #prezzoSuRichiesta>
+                  <span class="price-on-request">Prezzo su richiesta</span>
+                </ng-template>
+              </ng-container>
+              <ng-template #prezzoVenduta>
+                <span class="sold-label">Venduta</span>
+              </ng-template>
+            </div>
+          </div>
+
+          <nz-divider></nz-divider>
+
+          <div class="auto-specs">
+            <div class="spec-item">
+              <lucide-icon [img]="Calendar" [size]="16" aria-hidden="true"></lucide-icon>
+              <span><span class="sr-only">Anno: </span>{{ auto.annoImmatricolazione || '—' }}</span>
             </div>
 
-            <nz-divider></nz-divider>
-
-            <div class="auto-specs">
-              <div class="spec-item">
-                <lucide-icon [img]="Calendar" [size]="16"></lucide-icon>
-                <span>{{ auto.annoImmatricolazione }}</span>
-              </div>
-
-              <div class="spec-item">
-                <lucide-icon [img]="Gauge" [size]="16"></lucide-icon>
-                <span>{{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km</span>
-              </div>
-
-              <div class="spec-item">
-                <lucide-icon [img]="Fuel" [size]="16"></lucide-icon>
-                <span>{{ auto.carburante }}</span>
-              </div>
-
-              <div class="spec-item">
-                <lucide-icon [img]="Cog" [size]="16"></lucide-icon>
-                <span>{{ auto.tipoCambio }}</span>
-              </div>
+            <div class="spec-item">
+              <lucide-icon [img]="Gauge" [size]="16" aria-hidden="true"></lucide-icon>
+              <span><span class="sr-only">Chilometri: </span>{{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km</span>
             </div>
 
-            <!-- Actions -->
-            <button 
-              nz-button 
-              nzType="primary"
-              nzBlock
-              nzSize="large"
-              class="detail-button"
-              [disabled]="auto.stato === 'Venduta'"
-              (click)="vediDettaglio(auto)">
-              Scopri di più
-              <span nz-icon nzType="arrow-right"></span>
+            <div class="spec-item">
+              <lucide-icon [img]="Fuel" [size]="16" aria-hidden="true"></lucide-icon>
+              <span><span class="sr-only">Carburante: </span>{{ auto.carburante || '—' }}</span>
+            </div>
+
+            <div class="spec-item">
+              <lucide-icon [img]="Cog" [size]="16" aria-hidden="true"></lucide-icon>
+              <span><span class="sr-only">Cambio: </span>{{ auto.tipoCambio || '—' }}</span>
+            </div>
+          </div>
+
+          <!-- Azione -->
+          <a
+            *ngIf="!isVenduta(auto); else bottoneVenduta"
+            nz-button
+            nzType="primary"
+            nzBlock
+            nzSize="large"
+            class="detail-button"
+            [routerLink]="['/home/auto', auto.id]"
+            [attr.aria-label]="'Scopri di più su ' + auto.marca + ' ' + auto.modello">
+            Scopri di più
+            <span nz-icon nzType="arrow-right"></span>
+          </a>
+          <ng-template #bottoneVenduta>
+            <button nz-button nzBlock nzSize="large" class="detail-button" disabled>
+              Non più disponibile
             </button>
+          </ng-template>
 
-          </nz-card>
-        </nz-col>
-      </nz-row>
+        </nz-card>
+      </nz-col>
+    </nz-row>
 
-      <!-- Empty State -->
-      <nz-empty 
-        *ngIf="!loading && autoFiltrate.length === 0"
-        nzNotFoundContent="Nessun veicolo corrisponde ai criteri di ricerca"
-        [nzNotFoundImage]="'simple'">
-        <ng-template nz-empty-footer>
-          <button nz-button nzType="primary" nzSize="large" (click)="resetFiltri()">
+    <!-- Nessun risultato con i filtri attivi -->
+    <nz-empty
+      *ngIf="!loading && autoList.length > 0 && autoFiltrate.length === 0"
+      nzNotFoundContent="Nessun veicolo corrisponde ai criteri di ricerca"
+      [nzNotFoundImage]="'simple'">
+      <ng-template nz-empty-footer>
+        <button type="button" nz-button nzType="primary" nzSize="large" (click)="resetFiltri()">
+          <span nz-icon nzType="redo" nzTheme="outline"></span>
+          Mostra tutti i veicoli
+        </button>
+      </ng-template>
+    </nz-empty>
+
+    <!-- Catalogo non disponibile (errore di rete o vetrina vuota) -->
+    <nz-empty
+      *ngIf="!loading && autoList.length === 0"
+      nzNotFoundContent="Al momento non riusciamo a mostrarti i veicoli. Riprova tra poco oppure chiamaci."
+      [nzNotFoundImage]="'simple'">
+      <ng-template nz-empty-footer>
+        <div class="empty-actions">
+          <button type="button" nz-button nzType="primary" nzSize="large" (click)="caricaAuto()">
             <span nz-icon nzType="redo" nzTheme="outline"></span>
-            Mostra tutti i veicoli
+            Riprova
           </button>
-        </ng-template>
-      </nz-empty>
+          <a nz-button nzSize="large" href="tel:+393341966609">
+            <span nz-icon nzType="phone" nzTheme="fill"></span>
+            Chiamaci
+          </a>
+        </div>
+      </ng-template>
+    </nz-empty>
 
-    </nz-spin>
   </div>
 </div>
