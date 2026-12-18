@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SeoService } from '../../services/seo.service';
 import { FormsModule } from '@angular/forms';
-import { GestioneService, Auto } from '../../services/gestione.service';
+import { GestioneService, Auto, Categoria, CATEGORIE, CATEGORIA_DEFAULT, parseCategoria } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
 
 // NG-ZORRO
@@ -21,6 +21,7 @@ import { corrispondeRicerca, formattaMarca, formattaNome, normalizzaChiave } fro
 import { linkWhatsApp } from '../../shared/contatti';
 
 interface AutoConImmagine extends Auto {
+  categoria: Categoria;
   immaginePrincipale?: string;
   prezzoVetrina?: number;
   descrizione?: string;
@@ -79,7 +80,11 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   readonly MapPin = MapPin;
   readonly Car = Car;
 
-  // Filtri (riflessi nell'URL: ?q=...&marca=...&ordina=...)
+  // Filtri (riflessi nell'URL: ?categoria=...&q=...&marca=...&ordina=...)
+  /** Categoria mostrata: Auto di default (nell'URL compare solo se diversa) */
+  categoria: Categoria = CATEGORIA_DEFAULT;
+  /** Categorie selezionabili: Auto sempre, le altre solo se hanno annunci */
+  categorieDisponibili = CATEGORIE.filter(c => c.value === CATEGORIA_DEFAULT);
   searchText = '';
   selectedMarca: string | null = null;
   ordinamento: Ordinamento = 'default';
@@ -113,6 +118,7 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
 
     // Ripristina i filtri dall'URL (link condivisibili e ritorno dal dettaglio)
     const params = this.route.snapshot.queryParamMap;
+    this.categoria = parseCategoria(params.get('categoria'));
     this.searchText = params.get('q') ?? '';
     this.selectedMarca = params.get('marca');
     this.mostraVendute = params.get('vendute') === '1';
@@ -134,6 +140,7 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       this.autoList = autoInVetrina.map(vetrina => {
         const auto: AutoConImmagine = {
           id: vetrina.autoId,
+          categoria: parseCategoria(vetrina.categoria), // assente (backend non aggiornato) = Auto
           marca: formattaMarca(vetrina.marca),
           modello: formattaNome(vetrina.modello),
           targa: vetrina.targa || '',
@@ -151,17 +158,7 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       }).filter(auto => auto.immaginePrincipale);
 
       this.totalAuto = this.autoList.length;
-      this.totaleVendute = this.autoList.filter(a => this.isVenduta(a)).length;
-
-      // Una sola voce per marca anche se nei dati è scritta in modi diversi (FIAT / Fiat)
-      const marcheUniche = new Map<string, string>();
-      this.autoList.forEach(a => {
-        const chiave = normalizzaChiave(a.marca);
-        if (chiave && !marcheUniche.has(chiave)) {
-          marcheUniche.set(chiave, a.marca);
-        }
-      });
-      this.marche = [...marcheUniche.values()].sort((a, b) => a.localeCompare(b, 'it'));
+      this.ricalcolaPerCategoria();
 
       // Una marca presente nell'URL ma non più in vetrina non deve lasciare l'elenco vuoto
       if (this.selectedMarca) {
@@ -179,10 +176,44 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Elementi della categoria scelta: da qui dipendono marche, vendute e conteggi */
+  private get autoCategoria(): AutoConImmagine[] {
+    return this.autoList.filter(a => a.categoria === this.categoria);
+  }
+
+  /** Marche, vendute e voci del filtro Categoria, calcolate sulla categoria scelta */
+  private ricalcolaPerCategoria() {
+    const inCategoria = this.autoCategoria;
+    this.totaleVendute = inCategoria.filter(a => this.isVenduta(a)).length;
+
+    // Una sola voce per marca anche se nei dati è scritta in modi diversi (FIAT / Fiat)
+    const marcheUniche = new Map<string, string>();
+    inCategoria.forEach(a => {
+      const chiave = normalizzaChiave(a.marca);
+      if (chiave && !marcheUniche.has(chiave)) {
+        marcheUniche.set(chiave, a.marca);
+      }
+    });
+    this.marche = [...marcheUniche.values()].sort((a, b) => a.localeCompare(b, 'it'));
+
+    // La categoria scelta (anche da URL) resta sempre selezionabile, anche se vuota
+    this.categorieDisponibili = CATEGORIE.filter(c =>
+      c.value === CATEGORIA_DEFAULT ||
+      c.value === this.categoria ||
+      this.autoList.some(a => a.categoria === c.value));
+  }
+
+  /** Cambio categoria: la marca scelta riguardava un'altra categoria, quindi si azzera */
+  onCategoriaChange() {
+    this.selectedMarca = null;
+    this.ricalcolaPerCategoria();
+    this.applicaFiltri();
+  }
+
   applicaFiltri(aggiornaUrl = true) {
     const marcaScelta = normalizzaChiave(this.selectedMarca);
 
-    const corrispondenti = this.autoList.filter(auto => {
+    const corrispondenti = this.autoCategoria.filter(auto => {
       const matchSearch = corrispondeRicerca(this.searchText, [
         auto.marca,
         auto.modello,
@@ -274,6 +305,9 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
+          categoria: this.categoria !== CATEGORIA_DEFAULT
+            ? CATEGORIE.find(c => c.value === this.categoria)?.slug ?? null
+            : null,
           q: (this.searchText || '').trim() || null,
           marca: this.selectedMarca || null,
           ordina: this.ordinamento !== 'default' ? this.ordinamento : null,
@@ -352,6 +386,35 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       auto.immaginePrincipale,
       'thumbnail'
     );
+  }
+
+  // Testi: per le auto restano quelli originali, per le altre categorie sono neutri
+  private get isAuto(): boolean {
+    return this.categoria === CATEGORIA_DEFAULT;
+  }
+
+  etichettaDisponibili(n: number): string {
+    return this.isAuto ? (n === 1 ? 'auto disponibile' : 'auto disponibili') : (n === 1 ? 'annuncio disponibile' : 'annunci disponibili');
+  }
+
+  etichettaVendute(n: number): string {
+    return this.isAuto ? (n === 1 ? 'venduta' : 'vendute') : (n === 1 ? 'venduto' : 'venduti');
+  }
+
+  get testoNessunRisultato(): string {
+    return this.isAuto ? 'Nessuna auto disponibile per questa ricerca' : 'Nessun annuncio disponibile per questa ricerca';
+  }
+
+  get testoVenduteNascoste(): string {
+    const n = this.venduteNascoste;
+    if (this.isAuto) {
+      return n === 1 ? 'Ne avevamo una, ma è già stata venduta.' : `Ne avevamo ${n}, ma sono già state vendute.`;
+    }
+    return n === 1 ? 'Ne avevamo uno, ma è già stato venduto.' : `Ne avevamo ${n}, ma sono già stati venduti.`;
+  }
+
+  get testoRichiestaSimile(): string {
+    return this.isAuto ? "Chiedici un'auto simile" : 'Chiedici qualcosa di simile';
   }
 
   get autoDisponibiliCount(): number {
