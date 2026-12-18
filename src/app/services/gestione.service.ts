@@ -28,6 +28,25 @@ export interface Movimento {
   importo: number;
 }
 
+/** Categoria di un annuncio in vetrina (stesso enum del backend). */
+export type Categoria = 'AUTO' | 'MOTO' | 'CERCHI_IN_LEGA' | 'ALTRO';
+
+export const CATEGORIA_DEFAULT: Categoria = 'AUTO';
+
+/** Categorie in ordine di visualizzazione; `slug` è il valore usato nell'URL (?categoria=...). */
+export const CATEGORIE: { value: Categoria; label: string; slug: string }[] = [
+  { value: 'AUTO', label: 'Auto', slug: 'auto' },
+  { value: 'MOTO', label: 'Moto', slug: 'moto' },
+  { value: 'CERCHI_IN_LEGA', label: 'Cerchi in lega', slug: 'cerchi-in-lega' },
+  { value: 'ALTRO', label: 'Altro', slug: 'altro' }
+];
+
+/** Riconosce una categoria da valore backend o slug URL; qualsiasi altra cosa vale AUTO. */
+export function parseCategoria(valore: string | null | undefined): Categoria {
+  const v = (valore ?? '').trim().toLowerCase().replace(/_/g, '-');
+  return CATEGORIE.find(c => c.slug === v)?.value ?? CATEGORIA_DEFAULT;
+}
+
 export interface AutoVetrina {
   autoId: number;              // ✅ camelCase
   descrizione: string;
@@ -52,6 +71,8 @@ export interface VetrinaCompleta {
   dataPubblicazione: string;
   dataModifica: string;
   pubblicata: boolean;
+  /** Assente nelle risposte di un backend non ancora aggiornato: vale AUTO */
+  categoria?: Categoria;
   immagini: AutoVetrinaImmagine[];
   
   // ✅ AGGIUNTI: Dati auto dal backend

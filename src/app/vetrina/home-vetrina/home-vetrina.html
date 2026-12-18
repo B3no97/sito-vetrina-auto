@@ -39,7 +39,7 @@
   <div class="container">
     <nz-card class="filters-card" [nzBordered]="false">
       <nz-row [nzGutter]="[16, 16]" nzAlign="middle" role="search">
-        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="14">
+        <nz-col [nzXs]="24" [nzSm]="24" [nzMd]="10">
           <nz-input-group [nzPrefix]="prefixIconSearch" nzSize="large">
             <input
               nz-input
@@ -55,7 +55,22 @@
           </ng-template>
         </nz-col>
 
-        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="10">
+        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="7">
+          <nz-select
+            nzSize="large"
+            aria-label="Categoria"
+            [(ngModel)]="categoria"
+            (ngModelChange)="onCategoriaChange()"
+            style="width: 100%;">
+            <nz-option
+              *ngFor="let c of categorieDisponibili"
+              [nzValue]="c.value"
+              [nzLabel]="c.label">
+            </nz-option>
+          </nz-select>
+        </nz-col>
+
+        <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="7">
           <nz-select
             nzSize="large"
             nzPlaceHolder="Tutte le marche"
@@ -76,9 +91,9 @@
       <div class="results-info" aria-live="polite" *ngIf="!loading && autoList.length > 0">
         <span class="results-count">
           <span nz-icon nzType="car" nzTheme="outline"></span>
-          {{ autoDisponibiliCount }} {{ autoDisponibiliCount === 1 ? 'auto disponibile' : 'auto disponibili' }}
+          {{ autoDisponibiliCount }} {{ etichettaDisponibili(autoDisponibiliCount) }}
           <ng-container *ngIf="mostraVendute && autoFiltrate.length > autoDisponibiliCount">
-            · {{ autoFiltrate.length - autoDisponibiliCount }} {{ autoFiltrate.length - autoDisponibiliCount === 1 ? 'venduta' : 'vendute' }}
+            · {{ autoFiltrate.length - autoDisponibiliCount }} {{ etichettaVendute(autoFiltrate.length - autoDisponibiliCount) }}
           </ng-container>
         </span>
 
@@ -267,9 +282,9 @@
       [nzNotFoundFooter]="piedeNessunRisultato"
       [nzNotFoundImage]="'simple'">
       <ng-template #contenutoNessunRisultato>
-        <p class="empty-title">Nessuna auto disponibile per questa ricerca</p>
+        <p class="empty-title">{{ testoNessunRisultato }}</p>
         <p class="empty-text" *ngIf="venduteNascoste > 0">
-          {{ venduteNascoste === 1 ? 'Ne avevamo una, ma è già stata venduta.' : 'Ne avevamo ' + venduteNascoste + ', ma sono già state vendute.' }}
+          {{ testoVenduteNascoste }}
         </p>
         <p class="empty-text">Scrivici: possiamo cercarne una simile per te.</p>
       </ng-template>
@@ -277,7 +292,7 @@
         <div class="empty-actions">
           <a nz-button nzType="primary" nzSize="large" [href]="whatsappRicerca" target="_blank" rel="noopener">
             <span nz-icon nzType="message" nzTheme="fill"></span>
-            Chiedici un'auto simile
+            {{ testoRichiestaSimile }}
           </a>
           <button *ngIf="venduteNascoste > 0" type="button" nz-button nzSize="large" (click)="mostraVendute = true; applicaFiltri()">
             Mostra le vendute

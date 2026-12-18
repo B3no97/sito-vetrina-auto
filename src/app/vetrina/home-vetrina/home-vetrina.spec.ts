@@ -4,9 +4,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { HomeVetrinaComponent } from './home-vetrina';
-import { GestioneService, VetrinaCompleta } from '../../services/gestione.service';
+import { Categoria, GestioneService, VetrinaCompleta, parseCategoria } from '../../services/gestione.service';
 
-function vetrina(id: number, marca: string, prezzo: number, stato: 'Disponibile' | 'Venduta' = 'Disponibile', anno = 2020, modello = 'Modello ' + id): VetrinaCompleta {
+function vetrina(id: number, marca: string, prezzo: number, stato: 'Disponibile' | 'Venduta' = 'Disponibile', anno = 2020, modello = 'Modello ' + id, categoria?: Categoria): VetrinaCompleta {
   return {
     autoId: id,
     marca,
@@ -21,6 +21,7 @@ function vetrina(id: number, marca: string, prezzo: number, stato: 'Disponibile'
     dataPubblicazione: '',
     dataModifica: '',
     pubblicata: true,
+    categoria,
     immagini: [],
     stato
   };
@@ -109,6 +110,63 @@ describe('HomeVetrina', () => {
     component.ordinamento = 'prezzo-desc';
     component.applicaFiltri(false);
     expect(component.autoFiltrate.map(a => a.id)).toEqual([4, 1, 3]);
+  });
+
+  describe('categoria', () => {
+    async function conAltreCategorie() {
+      auto.push(
+        vetrina(5, 'Yamaha', 5000, 'Disponibile', 2019, 'MT-07', 'MOTO'),
+        vetrina(6, 'Honda', 4000, 'Venduta', 2018, 'CB500', 'MOTO'),
+        vetrina(7, 'OZ', 800, 'Disponibile', 2021, 'Ultraleggera', 'CERCHI_IN_LEGA')
+      );
+      await component.caricaAuto();
+    }
+
+    it('should default to Auto: old listings without category are cars, other categories are hidden', async () => {
+      await conAltreCategorie();
+      expect(component.categoria).toBe('AUTO');
+      expect(component.autoFiltrate.map(a => a.id)).toEqual([1, 3, 4]);
+      expect(component.marche).toEqual(['Audi', 'Fiat']);
+    });
+
+    it('should offer only categories that have listings (Auto always)', async () => {
+      expect(component.categorieDisponibili.map(c => c.value)).toEqual(['AUTO']);
+
+      await conAltreCategorie();
+      expect(component.categorieDisponibili.map(c => c.value)).toEqual(['AUTO', 'MOTO', 'CERCHI_IN_LEGA']);
+    });
+
+    it('should switch category, resetting brand and recomputing brands and sold count', async () => {
+      await conAltreCategorie();
+      component.selectedMarca = 'Fiat';
+
+      component.categoria = 'MOTO';
+      component.onCategoriaChange();
+
+      expect(component.selectedMarca).toBeNull();
+      expect(component.autoFiltrate.map(a => a.id)).toEqual([5]);
+      expect(component.marche).toEqual(['Honda', 'Yamaha']);
+      expect(component.totaleVendute).toBe(1);
+
+      component.mostraVendute = true;
+      component.applicaFiltri(false);
+      expect(component.autoFiltrate.map(a => a.id)).toEqual([5, 6]);
+    });
+
+    it('should restore the category from the URL and fall back to Auto when invalid', () => {
+      expect(parseCategoria('cerchi-in-lega')).toBe('CERCHI_IN_LEGA');
+      expect(parseCategoria('MOTO')).toBe('MOTO');
+      expect(parseCategoria('CERCHI_IN_LEGA')).toBe('CERCHI_IN_LEGA');
+      expect(parseCategoria('biciclette')).toBe('AUTO');
+      expect(parseCategoria(null)).toBe('AUTO');
+    });
+
+    it('should keep a category from the URL selectable even when empty', async () => {
+      component.categoria = 'MOTO';
+      await component.caricaAuto();
+      expect(component.autoFiltrate.length).toBe(0);
+      expect(component.categorieDisponibili.map(c => c.value)).toEqual(['AUTO', 'MOTO']);
+    });
   });
 
   it('should reset the filters', () => {
