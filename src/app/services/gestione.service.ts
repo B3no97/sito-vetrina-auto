@@ -62,6 +62,9 @@ export interface VetrinaCompleta {
   alimentazione?: string;
   chilometraggio?: number;
   tipoCambio?: string;
+  potenzaKw?: number;
+  cilindrataCc?: number;
+  colore?: string;
   stato: 'Disponibile' | 'Venduta';
 }
 
@@ -490,4 +493,4 @@ parserEuro = (value: string | null): number => {
   return isNaN(num) ? 0 : num;
 };
 
-}
+}

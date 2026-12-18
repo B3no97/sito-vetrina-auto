@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { linkWhatsApp } from './shared/contatti';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,9 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   styleUrl: './app.scss'
 })
 export class App {
+  /** WhatsApp dall'header: il messaggio è già scritto, chi scrive non parte da una chat vuota */
+  readonly whatsappLink = linkWhatsApp('Buongiorno, ho visto il sito mc-auto.it e vorrei avere qualche informazione.');
+
   /** "Vai al contenuto": porta il focus sul contenuto principale senza toccare l'URL. */
   skipToContent(event: Event): void {
     event.preventDefault();

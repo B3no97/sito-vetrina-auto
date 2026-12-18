@@ -44,6 +44,67 @@
   }
 }
 
+// ========== STRIP INFORMATIVA ==========
+.info-strip {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 24px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mc-text-muted);
+
+  lucide-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--mc-primary);
+  }
+
+  strong {
+    display: block;
+    color: var(--mc-text);
+    font-weight: 600;
+  }
+}
+
+// Su telefono resta solo il titolo di ogni punto: il catalogo deve comparire subito
+@media (max-width: 768px) {
+  .info-strip {
+    gap: 8px;
+  }
+
+  .info-desc {
+    display: none;
+  }
+}
+
+.info-link {
+  color: var(--mc-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+
+  @include focus-ring;
+
+  &:hover {
+    color: var(--mc-primary-hover);
+  }
+}
+
 // ========== CONTAINER ==========
 .container {
   max-width: 1400px;
@@ -89,6 +150,26 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 12px;
+
+    @media (max-width: 576px) {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .sort-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sold-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--mc-text-muted);
+    cursor: pointer;
   }
 
   .sort-label {
@@ -116,11 +197,37 @@
   min-height: 60vh;
 }
 
+.empty-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mc-text);
+}
+
+.empty-text {
+  margin: 0 0 4px;
+  color: var(--mc-text-muted);
+}
+
 .empty-actions {
   display: flex;
   gap: 12px;
   justify-content: center;
   flex-wrap: wrap;
+
+  // Il pulsante principale usa il colore del sito (non il blu predefinito di ng-zorro)
+  .ant-btn-primary {
+    background: var(--mc-primary);
+    border-color: var(--mc-primary);
+    color: #ffffff;
+
+    &:hover,
+    &:focus {
+      background: var(--mc-primary-hover);
+      border-color: var(--mc-primary-hover);
+      color: #ffffff;
+    }
+  }
 }
 
 // ========== AUTO CARD ==========

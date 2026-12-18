@@ -14,6 +14,8 @@ import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel';
 import { NzResultModule } from 'ng-zorro-antd/result';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { CONTATTI, linkWhatsApp } from '../../shared/contatti';
+import { formattaDescrizione, formattaMarca, formattaNome } from '../../shared/testo.util';
 
 // Segnaposto inline: nessuna dipendenza da servizi esterni
 const PLACEHOLDER_SVG =
@@ -74,6 +76,13 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   imagesOptimized: string[] = []; // ✅ Immagini ottimizzate
   immaginePrincipale: string = '';
   currentSlide = 0;
+  thumbs: string[] = []; // miniature della galleria
+
+  // Visualizzazione a schermo intero
+  lightboxAperto = false;
+  lightboxIndex = 0;
+
+  readonly email = CONTATTI.email;
 
   // Configurazione carousel
   carouselEffect: 'scrollx' | 'fade' = 'scrollx';
@@ -122,6 +131,46 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
     this.currentSlide = index;
   }
 
+  /** Clic su una miniatura: porta il carousel su quella foto */
+  vaiAllaFoto(index: number): void {
+    this.carousel?.goTo(index);
+    this.currentSlide = index;
+  }
+
+  // ---------- Foto a schermo intero ----------
+  apriLightbox(index: number): void {
+    this.lightboxIndex = index;
+    this.lightboxAperto = true;
+    document.body.style.overflow = 'hidden';
+  }
+
+  chiudiLightbox(): void {
+    if (!this.lightboxAperto) return;
+    this.lightboxAperto = false;
+    document.body.style.overflow = '';
+    this.vaiAllaFoto(this.lightboxIndex); // il carousel resta sulla foto vista
+  }
+
+  lightboxSucc(): void {
+    this.lightboxIndex = (this.lightboxIndex + 1) % this.imagesOptimized.length;
+  }
+
+  lightboxPrec(): void {
+    this.lightboxIndex = (this.lightboxIndex - 1 + this.imagesOptimized.length) % this.imagesOptimized.length;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxAperto) return;
+    if (event.key === 'Escape') {
+      this.chiudiLightbox();
+    } else if (event.key === 'ArrowRight') {
+      this.lightboxSucc();
+    } else if (event.key === 'ArrowLeft') {
+      this.lightboxPrec();
+    }
+  }
+
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
@@ -134,6 +183,7 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.meta.removeTag("name='robots'");
+    document.body.style.overflow = ''; // se si esce con la foto a schermo intero aperta
   }
 
   async caricaDettaglio() {
@@ -154,22 +204,22 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
       this.auto = {
         id: vetrina.autoId,
-        marca: vetrina.marca || '',
-        modello: vetrina.modello || '',
+        marca: formattaMarca(vetrina.marca),
+        modello: formattaNome(vetrina.modello),
         targa: vetrina.targa || '',
         annoImmatricolazione: vetrina.annoImmatricolazione || 0,
-        carburante: vetrina.alimentazione || '',
+        carburante: formattaNome(vetrina.alimentazione),
         chilometraggio: vetrina.chilometraggio || 0,
-        tipoCambio: vetrina.tipoCambio || '',
+        tipoCambio: formattaNome(vetrina.tipoCambio),
         dataAcquisto: '',
         stato: 'Disponibile'
       };
 
       this.prezzoVetrina = vetrina.prezzoVendita?.valueOf() || 0;
-      this.descrizioneVetrina = vetrina.descrizione || '';
+      this.descrizioneVetrina = formattaDescrizione(vetrina.descrizione);
       this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
-      this.preparaDatiVisualizzazione(this.auto);
+      this.preparaDatiVisualizzazione(this.auto, vetrina.cilindrataCc, vetrina.potenzaKw, vetrina.colore);
       this.aggiornaMetaTag(this.auto);
 
       this.images = [];
@@ -209,20 +259,25 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   }
 
   /** Prepara una volta sola le voci della scheda e il riepilogo sotto il titolo. */
-  private preparaDatiVisualizzazione(auto: Auto) {
+  private preparaDatiVisualizzazione(auto: Auto, cilindrataCc?: number, potenzaKw?: number, colore?: string) {
     const km = auto.chilometraggio
       ? `${auto.chilometraggio.toLocaleString('it-IT')} km`
       : '';
     const anno = auto.annoImmatricolazione ? String(auto.annoImmatricolazione) : '';
 
-    this.specs = [
-      { label: 'Marca', value: auto.marca || '—' },
-      { label: 'Modello', value: auto.modello || '—' },
-      { label: 'Anno', value: anno || '—' },
-      { label: 'Carburante', value: auto.carburante || '—' },
-      { label: 'Chilometri', value: km || '0 km' },
-      { label: 'Cambio', value: auto.tipoCambio || '—' }
+    const voci: { label: string; value: string }[] = [
+      { label: 'Marca', value: auto.marca },
+      { label: 'Modello', value: auto.modello },
+      { label: 'Anno', value: anno },
+      { label: 'Carburante', value: auto.carburante },
+      { label: 'Chilometri', value: km },
+      { label: 'Cambio', value: auto.tipoCambio },
+      { label: 'Cilindrata', value: cilindrataCc ? `${cilindrataCc.toLocaleString('it-IT')} cc` : '' },
+      { label: 'Potenza', value: potenzaKw ? `${potenzaKw} kW (${Math.round(potenzaKw * 1.35962)} CV)` : '' },
+      { label: 'Colore', value: formattaNome(colore) }
     ];
+    // Le voci senza dato non vengono mostrate (niente trattini)
+    this.specs = voci.filter(voce => !!voce.value);
 
     this.riepilogo = [anno, km, auto.carburante, auto.tipoCambio].filter(Boolean).join(' · ');
   }
@@ -231,19 +286,18 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   private aggiornaMetaTag(auto: Auto) {
     const nome = `${auto.marca} ${auto.modello}`.trim();
     const anno = auto.annoImmatricolazione ? ` ${auto.annoImmatricolazione}` : '';
-    this.title.setTitle(`${nome}${anno} | M&C Auto Porto Mantovano`);
+    this.title.setTitle(`${nome}${anno} | M&C Auto`);
 
     const caratteristiche = [
-      nome,
-      auto.annoImmatricolazione ? `anno ${auto.annoImmatricolazione}` : '',
+      auto.annoImmatricolazione ? String(auto.annoImmatricolazione) : '',
       auto.chilometraggio ? `${auto.chilometraggio.toLocaleString('it-IT')} km` : '',
-      auto.carburante,
+      auto.carburante.toLowerCase(),
       auto.tipoCambio ? `cambio ${auto.tipoCambio.toLowerCase()}` : ''
     ].filter(Boolean).join(', ');
 
     this.meta.updateTag({
       name: 'description',
-      content: `${caratteristiche}. Foto e dettagli: contatta M&C Auto a Porto Mantovano (MN).`
+      content: `${nome}${caratteristiche ? ': ' + caratteristiche : ''}. Guarda le foto e contatta M&C Auto per maggiori informazioni.`
     });
   }
 
@@ -252,6 +306,10 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
    */
   private optimizeImages() {
     if (this.images.length === 0) return;
+
+    this.thumbs = this.images.map(url =>
+      url === PLACEHOLDER_IMAGE ? url : this.imageOptimizer.getThumbnail(url)
+    );
 
     this.imagesOptimized = this.images.map(url => {
       if (url === PLACEHOLDER_IMAGE) return url;
@@ -307,12 +365,11 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   }
 
   chiamaOra() {
-    const telefono = '+393341966609';
-    window.location.href = `tel:${telefono}`;
+    window.location.href = `tel:${CONTATTI.telefono}`;
   }
 
   inviaEmail(): void {
-    const email = 'info@mc-auto.com';
+    const email = CONTATTI.email;
     const veicolo = this.auto
       ? `: ${this.auto.marca} ${this.auto.modello}${this.auto.annoImmatricolazione ? ' (' + this.auto.annoImmatricolazione + ')' : ''}`
       : '';
@@ -325,13 +382,12 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   inviaWhatsApp() {
     if (!this.auto) return;
 
-    const telefono = '393341966609';
-    const messaggio = encodeURIComponent(
-      `Ciao! Sono interessato/a a ${this.auto.marca} ${this.auto.modello} (${this.auto.annoImmatricolazione}). ` +
-      `Vorrei avere maggiori informazioni. Grazie!`
-    );
+    const anno = this.auto.annoImmatricolazione ? ` (${this.auto.annoImmatricolazione})` : '';
+    // Il link alla scheda dice subito di quale auto si parla
+    const messaggio = `Buongiorno, sono interessato/a a ${this.auto.marca} ${this.auto.modello}${anno} ` +
+      `e vorrei avere maggiori informazioni: ${window.location.href}`;
 
-    window.open(`https://wa.me/${telefono}?text=${messaggio}`, '_blank', 'noopener');
+    window.open(linkWhatsApp(messaggio), '_blank', 'noopener');
   }
 
   async inviaRichiesta() {
@@ -351,12 +407,12 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
       await new Promise(resolve => setTimeout(resolve, 1500));
 
-      this.message.success('Richiesta inviata con successo! Ti contatteremo presto.');
+      this.message.success('Richiesta inviata. Ti ricontatteremo al più presto.');
       this.formContatto.reset();
 
     } catch (error) {
       console.error('❌ Errore invio richiesta:', error);
-      this.message.error('Errore durante l\'invio della richiesta');
+      this.message.error('Non è stato possibile inviare la richiesta. Riprova o contattaci direttamente.');
     } finally {
       this.sendingMessage = false;
     }

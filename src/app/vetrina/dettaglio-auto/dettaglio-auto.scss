@@ -178,6 +178,7 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .carousel-image {
+  cursor: zoom-in;
   height: 100%;
   background: #eceff1;
   display: flex;
@@ -213,6 +214,164 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   span[nz-icon] {
     font-size: 16px;
+  }
+}
+
+// Pulsante ingrandisci
+.zoom-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 40px;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+
+  @include focus-ring;
+
+  &:hover {
+    background: #ffffff;
+    box-shadow: var(--mc-shadow-md);
+  }
+
+  span[nz-icon] {
+    font-size: 20px;
+    color: var(--mc-text);
+  }
+}
+
+// Miniature
+.thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  border-top: 1px solid var(--mc-border);
+  background: var(--mc-surface);
+}
+
+.thumb {
+  flex: 0 0 auto;
+  width: 84px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #eceff1;
+  opacity: 0.75;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+
+  @include focus-ring;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &.active {
+    opacity: 1;
+    border-color: var(--mc-primary);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+// Foto a schermo intero
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 14, 18, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 16px;
+  cursor: zoom-out;
+}
+
+.lightbox-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: default;
+}
+
+.lightbox-close,
+.lightbox-arrow {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  span[nz-icon] {
+    font-size: 22px;
+  }
+}
+
+.lightbox-close {
+  top: 12px;
+  right: 12px;
+}
+
+.lightbox-arrow {
+  top: 50%;
+  transform: translateY(-50%);
+
+  &.left { left: 12px; }
+  &.right { right: 12px; }
+}
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.contact-address {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--mc-text-muted);
+  text-align: center;
+  word-break: break-all;
+
+  a {
+    color: var(--mc-primary);
+    font-weight: 600;
   }
 }
 
@@ -322,6 +481,11 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: var(--mc-radius-sm);
   overflow: hidden;
   margin: 0;
+}
+
+// Se le voci sono dispari l'ultima occupa tutta la riga (niente cella grigia vuota)
+.detail-item:last-child:nth-child(odd) {
+  grid-column: span 2;
 }
 
 .detail-item {
@@ -619,6 +783,18 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     height: clamp(220px, 66vw, 460px);
   }
 
+  .thumb {
+    width: 68px;
+    height: 48px;
+  }
+
+  .zoom-btn {
+    right: 12px;
+    bottom: 36px;
+    width: 40px;
+    height: 40px;
+  }
+
   .image-counter {
     top: 12px;
     right: 12px;
@@ -658,6 +834,10 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: none;
     background: transparent;
     border-radius: 0;
+  }
+
+  .detail-item:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .detail-item {

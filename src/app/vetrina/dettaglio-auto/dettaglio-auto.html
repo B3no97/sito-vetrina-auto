@@ -1,7 +1,7 @@
 <div class="dettaglio-container">
 
   <!-- CARICAMENTO: segnaposto con la forma della pagina -->
-  <div class="content" *ngIf="loading" role="status" aria-busy="true" aria-label="Caricamento della scheda veicolo">
+  <div class="content" *ngIf="loading" role="status" aria-busy="true" aria-label="Caricamento della scheda dell'auto">
     <div class="detail-header" aria-hidden="true">
       <div class="detail-header-content">
         <div class="skeleton-pill"></div>
@@ -26,7 +26,7 @@
     *ngIf="!loading && !auto"
     nzStatus="404"
     nzTitle="Auto non trovata"
-    nzSubTitle="L'auto che stai cercando non è più disponibile. Dai un'occhiata alle altre in vetrina.">
+    nzSubTitle="L'auto che cerchi non è più disponibile. Guarda le altre auto in vendita.">
     <div nz-result-extra>
       <button type="button" nz-button nzType="primary" (click)="vaiAllaVetrina()">
         Vedi tutte le auto
@@ -64,7 +64,7 @@
               tabindex="0"
               role="region"
               aria-roledescription="carousel"
-              aria-label="Foto del veicolo"
+              aria-label="Foto dell'auto"
               (keydown.arrowleft)="prevSlide()"
               (keydown.arrowright)="nextSlide()">
               <nz-carousel
@@ -75,11 +75,11 @@
                 (nzAfterChange)="onSlideChange($event)"
                 class="image-carousel">
                 <div nz-carousel-content *ngFor="let img of imagesOptimized; let i = index">
-                  <div class="carousel-image">
+                  <div class="carousel-image" (click)="apriLightbox(i)">
                     <img
                       [src]="img"
                       [srcset]="getImageSrcSet(images[i])"
-                      [alt]="auto.marca + ' ' + auto.modello + ' - Immagine ' + (i + 1)"
+                      [alt]="auto.marca + ' ' + auto.modello + ', foto ' + (i + 1)"
                       [attr.loading]="i === 0 ? 'eager' : 'lazy'"
                       [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
                       decoding="async"
@@ -97,7 +97,7 @@
                 class="carousel-arrow left"
                 (click)="prevSlide()"
                 type="button"
-                aria-label="Immagine precedente">
+                aria-label="Foto precedente">
                 <span nz-icon nzType="left" nzTheme="outline"></span>
               </button>
 
@@ -106,8 +106,17 @@
                 class="carousel-arrow right"
                 (click)="nextSlide()"
                 type="button"
-                aria-label="Immagine successiva">
+                aria-label="Foto successiva">
                 <span nz-icon nzType="right" nzTheme="outline"></span>
+              </button>
+
+              <!-- INGRANDISCI -->
+              <button
+                type="button"
+                class="zoom-btn"
+                (click)="apriLightbox(currentSlide)"
+                aria-label="Ingrandisci la foto a schermo intero">
+                <span nz-icon nzType="zoom-in" nzTheme="outline"></span>
               </button>
 
               <!-- CONTATORE: posizione corrente / totale -->
@@ -115,6 +124,20 @@
                 <span nz-icon nzType="picture" nzTheme="outline"></span>
                 {{ currentSlide + 1 }} / {{ imagesOptimized.length }}
               </div>
+            </div>
+
+            <!-- MINIATURE -->
+            <div class="thumbs" *ngIf="thumbs.length > 1" role="group" aria-label="Miniature delle foto">
+              <button
+                type="button"
+                class="thumb"
+                *ngFor="let thumb of thumbs; let i = index"
+                [class.active]="i === currentSlide"
+                (click)="vaiAllaFoto(i)"
+                [attr.aria-label]="'Mostra la foto ' + (i + 1) + ' di ' + thumbs.length"
+                [attr.aria-current]="i === currentSlide ? 'true' : null">
+                <img [src]="thumb" alt="" loading="lazy" decoding="async" (error)="onImageError($event)" />
+              </button>
             </div>
           </nz-card>
 
@@ -145,7 +168,7 @@
           <nz-card class="details-card">
             <h2 class="section-title">
               <span nz-icon nzType="car" nzTheme="outline"></span>
-              Dettagli Veicolo
+              Dettagli dell'auto
             </h2>
 
             <dl class="detail-grid">
@@ -170,7 +193,7 @@
 
             <div class="contact-info-box">
               <p class="contact-message">
-                Sei interessato a questo veicolo? Scegli come contattarci!
+                Ti interessa quest'auto? Scegli come contattarci.
               </p>
             </div>
 
@@ -203,9 +226,12 @@
                 class="btn-email"
                 (click)="inviaEmail()">
                 <span nz-icon nzType="mail" nzTheme="fill"></span>
-                Invia Email
+                Invia un'email
               </button>
             </div>
+            <p class="contact-address">
+              Oppure scrivi a <a [href]="'mailto:' + email">{{ email }}</a>
+            </p>
           </nz-card>
 
         </nz-col>
@@ -237,10 +263,53 @@
       <p *ngIf="descrizioneVetrina; else defaultDesc">{{ descrizioneVetrina }}</p>
       <ng-template #defaultDesc>
         <p>
-          <strong>{{ auto.marca }} {{ auto.modello }}</strong> in ottime condizioni,
-          pronta per essere guidata. Veicolo revisionato e certificato.
+          Per conoscere condizioni, dotazioni e documentazione di questa
+          <strong>{{ auto.marca }} {{ auto.modello }}</strong>,
+          contattaci al telefono o su WhatsApp.
         </p>
       </ng-template>
     </div>
   </nz-card>
 </ng-template>
+
+<!-- FOTO A SCHERMO INTERO -->
+<div
+  class="lightbox"
+  *ngIf="lightboxAperto"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Foto a schermo intero"
+  (click)="chiudiLightbox()">
+  <button type="button" class="lightbox-close" (click)="chiudiLightbox()" aria-label="Chiudi">
+    <span nz-icon nzType="close" nzTheme="outline"></span>
+  </button>
+
+  <button
+    *ngIf="imagesOptimized.length > 1"
+    type="button"
+    class="lightbox-arrow left"
+    (click)="$event.stopPropagation(); lightboxPrec()"
+    aria-label="Foto precedente">
+    <span nz-icon nzType="left" nzTheme="outline"></span>
+  </button>
+
+  <img
+    class="lightbox-image"
+    [src]="imagesOptimized[lightboxIndex]"
+    [alt]="auto ? auto.marca + ' ' + auto.modello + ', foto ' + (lightboxIndex + 1) : 'Foto'"
+    (click)="$event.stopPropagation()"
+    (error)="onImageError($event)" />
+
+  <button
+    *ngIf="imagesOptimized.length > 1"
+    type="button"
+    class="lightbox-arrow right"
+    (click)="$event.stopPropagation(); lightboxSucc()"
+    aria-label="Foto successiva">
+    <span nz-icon nzType="right" nzTheme="outline"></span>
+  </button>
+
+  <div class="lightbox-counter" *ngIf="imagesOptimized.length > 1">
+    {{ lightboxIndex + 1 }} / {{ imagesOptimized.length }}
+  </div>
+</div>

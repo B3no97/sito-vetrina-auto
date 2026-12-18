@@ -23,7 +23,8 @@ import {
   LeftOutline,
   FileTextOutline,
   PhoneOutline,
-  PictureOutline
+  PictureOutline,
+  ZoomInOutline
 } from '@ant-design/icons-angular/icons';
 
 registerLocaleData(it);
@@ -43,7 +44,8 @@ const icons = [
   LeftOutline,
   FileTextOutline,
   PhoneOutline,
-  PictureOutline
+  PictureOutline,
+  ZoomInOutline
 ];
 
 export const appConfig: ApplicationConfig = {

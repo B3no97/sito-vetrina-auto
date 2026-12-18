@@ -15,7 +15,10 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
-import { LucideAngularModule, Calendar, Gauge, Fuel, Cog } from 'lucide-angular';
+import { LucideAngularModule, Calendar, Gauge, Fuel, Cog, Globe, MapPin, Car } from 'lucide-angular';
+import { NzSwitchModule } from 'ng-zorro-antd/switch';
+import { corrispondeRicerca, formattaMarca, formattaNome, normalizzaChiave } from '../../shared/testo.util';
+import { linkWhatsApp } from '../../shared/contatti';
 
 interface AutoConImmagine extends Auto {
   immaginePrincipale?: string;
@@ -48,6 +51,7 @@ const PLACEHOLDER_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURICompone
     NzSelectModule,
     NzEmptyModule,
     NzDividerModule,
+    NzSwitchModule,
     LucideAngularModule
   ],
   templateUrl: './home-vetrina.html',
@@ -71,11 +75,19 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   readonly Gauge = Gauge;
   readonly Fuel = Fuel;
   readonly Cog = Cog;
+  readonly Globe = Globe;
+  readonly MapPin = MapPin;
+  readonly Car = Car;
 
   // Filtri (riflessi nell'URL: ?q=...&marca=...&ordina=...)
   searchText = '';
   selectedMarca: string | null = null;
   ordinamento: Ordinamento = 'default';
+  /** Di default le auto vendute sono nascoste: l'elenco mostra ciò che si può comprare adesso */
+  mostraVendute = false;
+  totaleVendute = 0;
+  /** Auto vendute che corrispondono alla ricerca ma sono nascoste */
+  venduteNascoste = 0;
   marche: string[] = [];
 
   readonly opzioniOrdinamento: { value: Ordinamento; label: string }[] = [
@@ -94,13 +106,14 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.meta.updateTag({
       name: 'description',
-      content: 'Scopri le auto in vendita da M&C Auto a Porto Mantovano (MN): foto, prezzi e caratteristiche di ogni veicolo. Contattaci per informazioni.'
+      content: 'M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.'
     });
 
     // Ripristina i filtri dall'URL (link condivisibili e ritorno dal dettaglio)
     const params = this.route.snapshot.queryParamMap;
     this.searchText = params.get('q') ?? '';
     this.selectedMarca = params.get('marca');
+    this.mostraVendute = params.get('vendute') === '1';
     const ordina = params.get('ordina') as Ordinamento | null;
     this.ordinamento = ordina && this.opzioniOrdinamento.some(o => o.value === ordina) ? ordina : 'default';
 
@@ -119,13 +132,13 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       this.autoList = autoInVetrina.map(vetrina => {
         const auto: AutoConImmagine = {
           id: vetrina.autoId,
-          marca: vetrina.marca || '',
-          modello: vetrina.modello || '',
+          marca: formattaMarca(vetrina.marca),
+          modello: formattaNome(vetrina.modello),
           targa: vetrina.targa || '',
           annoImmatricolazione: vetrina.annoImmatricolazione || 0,
-          carburante: vetrina.alimentazione || '',
+          carburante: formattaNome(vetrina.alimentazione),
           chilometraggio: vetrina.chilometraggio || 0,
-          tipoCambio: vetrina.tipoCambio || '',
+          tipoCambio: formattaNome(vetrina.tipoCambio),
           dataAcquisto: '',
           stato: vetrina.stato, // ← usa lo stato reale
           immaginePrincipale: vetrina.immaginePrincipale,
@@ -136,11 +149,22 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
       }).filter(auto => auto.immaginePrincipale);
 
       this.totalAuto = this.autoList.length;
-      this.marche = [...new Set(this.autoList.map(a => a.marca))].sort();
+      this.totaleVendute = this.autoList.filter(a => this.isVenduta(a)).length;
+
+      // Una sola voce per marca anche se nei dati è scritta in modi diversi (FIAT / Fiat)
+      const marcheUniche = new Map<string, string>();
+      this.autoList.forEach(a => {
+        const chiave = normalizzaChiave(a.marca);
+        if (chiave && !marcheUniche.has(chiave)) {
+          marcheUniche.set(chiave, a.marca);
+        }
+      });
+      this.marche = [...marcheUniche.values()].sort((a, b) => a.localeCompare(b, 'it'));
 
       // Una marca presente nell'URL ma non più in vetrina non deve lasciare l'elenco vuoto
-      if (this.selectedMarca && !this.marche.includes(this.selectedMarca)) {
-        this.selectedMarca = null;
+      if (this.selectedMarca) {
+        const scelta = normalizzaChiave(this.selectedMarca);
+        this.selectedMarca = this.marche.find(m => normalizzaChiave(m) === scelta) ?? null;
       }
 
       this.applicaFiltri(false);
@@ -154,17 +178,28 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   }
 
   applicaFiltri(aggiornaUrl = true) {
-    const testo = (this.searchText ?? '').toLowerCase().trim();
+    const marcaScelta = normalizzaChiave(this.selectedMarca);
 
-    this.autoFiltrate = this.autoList.filter(auto => {
-      const matchSearch = !testo ||
-        auto.marca.toLowerCase().includes(testo) ||
-        auto.modello.toLowerCase().includes(testo);
-
-      const matchMarca = !this.selectedMarca || auto.marca === this.selectedMarca;
+    const corrispondenti = this.autoList.filter(auto => {
+      const matchSearch = corrispondeRicerca(this.searchText, [
+        auto.marca,
+        auto.modello,
+        auto.annoImmatricolazione,
+        auto.carburante,
+        auto.tipoCambio
+      ]);
+      const matchMarca = !marcaScelta || normalizzaChiave(auto.marca) === marcaScelta;
 
       return matchSearch && matchMarca;
     });
+
+    this.venduteNascoste = this.mostraVendute
+      ? 0
+      : corrispondenti.filter(auto => this.isVenduta(auto)).length;
+
+    this.autoFiltrate = this.mostraVendute
+      ? corrispondenti
+      : corrispondenti.filter(auto => !this.isVenduta(auto));
     this.ordinaAuto();
 
     if (aggiornaUrl) {
@@ -216,6 +251,16 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
     this.applicaFiltri();
   }
 
+  /** Messaggio WhatsApp già scritto per chi non trova l'auto che cerca */
+  get whatsappRicerca(): string {
+    const cerca = (this.searchText || '').trim() || this.selectedMarca || '';
+    return linkWhatsApp(cerca
+      ? `Buongiorno, sul sito mc-auto.it cercavo: ${cerca}. Avete qualcosa di simile o potete cercarlo per me?`
+      : 'Buongiorno, ho visto il sito mc-auto.it e vorrei avere qualche informazione.');
+  }
+
+  readonly whatsappVendi = linkWhatsApp('Buongiorno, vorrei vendere la mia auto. Potete farmi una valutazione?');
+
   get filtriAttivi(): boolean {
     return !!(this.searchText || '').trim() || !!this.selectedMarca;
   }
@@ -229,7 +274,8 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
         queryParams: {
           q: (this.searchText || '').trim() || null,
           marca: this.selectedMarca || null,
-          ordina: this.ordinamento !== 'default' ? this.ordinamento : null
+          ordina: this.ordinamento !== 'default' ? this.ordinamento : null,
+          vendute: this.mostraVendute ? '1' : null
         },
         queryParamsHandling: 'merge',
         replaceUrl: true

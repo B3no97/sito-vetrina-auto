@@ -1,8 +1,29 @@
 <!-- Intestazione pagina -->
 <div class="page-header">
   <div class="container">
-    <h1 class="page-title">La tua prossima auto ti aspetta</h1>
-    <p class="page-subtitle">Un assortimento in continua evoluzione. Trova oggi il mezzo perfetto per le tue esigenze.</p>
+    <h1 class="page-title">Auto usate in vendita online</h1>
+    <p class="page-subtitle">
+      Vendiamo e acquistiamo auto usate, soprattutto in Alto Garda.
+      Trova quella che fa per te e contattaci: ti rispondiamo al telefono o su WhatsApp
+      e definiamo insieme i passaggi successivi.
+    </p>
+
+    <ul class="info-strip">
+      <li class="info-item">
+        <lucide-icon [img]="Globe" [size]="20" aria-hidden="true"></lucide-icon>
+        <span><strong>Vendita e acquisto online</strong> <span class="info-desc">Ti seguiamo a distanza, dalla scelta dell'auto all'accordo finale.</span></span>
+      </li>
+      <li class="info-item">
+        <lucide-icon [img]="MapPin" [size]="20" aria-hidden="true"></lucide-icon>
+        <span><strong>Alto Garda e dintorni</strong> <span class="info-desc">Lavoriamo soprattutto in questa zona e, occasionalmente, a Mantova.</span></span>
+      </li>
+      <li class="info-item">
+        <lucide-icon [img]="Car" [size]="20" aria-hidden="true"></lucide-icon>
+        <span><strong>Vuoi vendere la tua auto?</strong>
+          <a class="info-link" [href]="whatsappVendi" target="_blank" rel="noopener">Richiedi una valutazione su WhatsApp</a>
+        </span>
+      </li>
+    </ul>
   </div>
 </div>
 
@@ -17,8 +38,8 @@
               nz-input
               type="search"
               autocomplete="off"
-              aria-label="Cerca per marca o modello"
-              placeholder="Cerca marca o modello..."
+              aria-label="Cerca per marca, modello o anno"
+              placeholder="Cerca per marca, modello o anno"
               [(ngModel)]="searchText"
               (ngModelChange)="applicaFiltri()" />
           </nz-input-group>
@@ -45,10 +66,13 @@
 
       </nz-row>
 
-      <div class="results-info" aria-live="polite" *ngIf="!loading && autoFiltrate.length > 0">
+      <div class="results-info" aria-live="polite" *ngIf="!loading && autoList.length > 0">
         <span class="results-count">
           <span nz-icon nzType="car" nzTheme="outline"></span>
-          {{ autoDisponibiliCount }} {{ autoDisponibiliCount === 1 ? 'veicolo disponibile' : 'veicoli disponibili' }}
+          {{ autoDisponibiliCount }} {{ autoDisponibiliCount === 1 ? 'auto disponibile' : 'auto disponibili' }}
+          <ng-container *ngIf="mostraVendute && autoFiltrate.length > autoDisponibiliCount">
+            · {{ autoFiltrate.length - autoDisponibiliCount }} {{ autoFiltrate.length - autoDisponibiliCount === 1 ? 'venduta' : 'vendute' }}
+          </ng-container>
         </span>
 
         <div class="results-tools">
@@ -63,18 +87,25 @@
             Azzera filtri
           </button>
 
-          <span class="sort-label" id="sort-label">Ordina per</span>
-          <nz-select
-            class="sort-select"
-            aria-labelledby="sort-label"
-            [(ngModel)]="ordinamento"
-            (ngModelChange)="applicaFiltri()">
-            <nz-option
-              *ngFor="let opzione of opzioniOrdinamento"
-              [nzValue]="opzione.value"
-              [nzLabel]="opzione.label">
-            </nz-option>
-          </nz-select>
+          <label class="sold-toggle">
+            <nz-switch nzSize="small" [(ngModel)]="mostraVendute" (ngModelChange)="applicaFiltri()"></nz-switch>
+            <span>Mostra anche le vendute ({{ totaleVendute }})</span>
+          </label>
+
+          <span class="sort-group">
+            <span class="sort-label" id="sort-label">Ordina per</span>
+            <nz-select
+              class="sort-select"
+              aria-labelledby="sort-label"
+              [(ngModel)]="ordinamento"
+              (ngModelChange)="applicaFiltri()">
+              <nz-option
+                *ngFor="let opzione of opzioniOrdinamento"
+                [nzValue]="opzione.value"
+                [nzLabel]="opzione.label">
+              </nz-option>
+            </nz-select>
+          </span>
         </div>
       </div>
     </nz-card>
@@ -91,7 +122,7 @@
       *ngIf="loading"
       role="status"
       aria-busy="true"
-      aria-label="Caricamento dei veicoli in corso">
+      aria-label="Caricamento delle auto in corso">
       <nz-col *ngFor="let segnaposto of skeletons" [nzXs]="24" [nzSm]="12" [nzMd]="8">
         <div class="skeleton-card" aria-hidden="true">
           <div class="skeleton-image"></div>
@@ -152,10 +183,12 @@
           <div class="auto-info">
             <h2 class="auto-title">
               <a
+                *ngIf="!isVenduta(auto); else titoloVenduta"
                 class="auto-title-link"
-                [routerLink]="isVenduta(auto) ? null : ['/home/auto', auto.id]">
+                [routerLink]="['/home/auto', auto.id]">
                 {{ auto.marca }} {{ auto.modello }}
               </a>
+              <ng-template #titoloVenduta>{{ auto.marca }} {{ auto.modello }}</ng-template>
             </h2>
 
             <div class="auto-price">
@@ -176,24 +209,24 @@
           <nz-divider></nz-divider>
 
           <div class="auto-specs">
-            <div class="spec-item">
+            <div class="spec-item" *ngIf="auto.annoImmatricolazione">
               <lucide-icon [img]="Calendar" [size]="16" aria-hidden="true"></lucide-icon>
-              <span><span class="sr-only">Anno: </span>{{ auto.annoImmatricolazione || '—' }}</span>
+              <span><span class="sr-only">Anno: </span>{{ auto.annoImmatricolazione }}</span>
             </div>
 
-            <div class="spec-item">
+            <div class="spec-item" *ngIf="auto.chilometraggio">
               <lucide-icon [img]="Gauge" [size]="16" aria-hidden="true"></lucide-icon>
               <span><span class="sr-only">Chilometri: </span>{{ auto.chilometraggio | number:'1.0-0':'it-IT' }} km</span>
             </div>
 
-            <div class="spec-item">
+            <div class="spec-item" *ngIf="auto.carburante">
               <lucide-icon [img]="Fuel" [size]="16" aria-hidden="true"></lucide-icon>
-              <span><span class="sr-only">Carburante: </span>{{ auto.carburante || '—' }}</span>
+              <span><span class="sr-only">Carburante: </span>{{ auto.carburante }}</span>
             </div>
 
-            <div class="spec-item">
+            <div class="spec-item" *ngIf="auto.tipoCambio">
               <lucide-icon [img]="Cog" [size]="16" aria-hidden="true"></lucide-icon>
-              <span><span class="sr-only">Cambio: </span>{{ auto.tipoCambio || '—' }}</span>
+              <span><span class="sr-only">Cambio: </span>{{ auto.tipoCambio }}</span>
             </div>
           </div>
 
@@ -206,8 +239,8 @@
             nzSize="large"
             class="detail-button"
             [routerLink]="['/home/auto', auto.id]"
-            [attr.aria-label]="'Scopri di più su ' + auto.marca + ' ' + auto.modello">
-            Scopri di più
+            [attr.aria-label]="'Vedi i dettagli di ' + auto.marca + ' ' + auto.modello">
+            Vedi i dettagli
             <span nz-icon nzType="arrow-right"></span>
           </a>
           <ng-template #bottoneVenduta>
@@ -223,22 +256,40 @@
     <!-- Nessun risultato con i filtri attivi -->
     <nz-empty
       *ngIf="!loading && autoList.length > 0 && autoFiltrate.length === 0"
-      nzNotFoundContent="Nessun veicolo corrisponde ai criteri di ricerca"
+      [nzNotFoundContent]="contenutoNessunRisultato"
+      [nzNotFoundFooter]="piedeNessunRisultato"
       [nzNotFoundImage]="'simple'">
-      <ng-template nz-empty-footer>
-        <button type="button" nz-button nzType="primary" nzSize="large" (click)="resetFiltri()">
-          <span nz-icon nzType="redo" nzTheme="outline"></span>
-          Mostra tutti i veicoli
-        </button>
+      <ng-template #contenutoNessunRisultato>
+        <p class="empty-title">Nessuna auto disponibile per questa ricerca</p>
+        <p class="empty-text" *ngIf="venduteNascoste > 0">
+          {{ venduteNascoste === 1 ? 'Ne avevamo una, ma è già stata venduta.' : 'Ne avevamo ' + venduteNascoste + ', ma sono già state vendute.' }}
+        </p>
+        <p class="empty-text">Scrivici: possiamo cercarne una simile per te.</p>
+      </ng-template>
+      <ng-template #piedeNessunRisultato>
+        <div class="empty-actions">
+          <a nz-button nzType="primary" nzSize="large" [href]="whatsappRicerca" target="_blank" rel="noopener">
+            <span nz-icon nzType="message" nzTheme="fill"></span>
+            Chiedici un'auto simile
+          </a>
+          <button *ngIf="venduteNascoste > 0" type="button" nz-button nzSize="large" (click)="mostraVendute = true; applicaFiltri()">
+            Mostra le vendute
+          </button>
+          <button type="button" nz-button nzSize="large" (click)="resetFiltri()">
+            <span nz-icon nzType="redo" nzTheme="outline"></span>
+            Azzera filtri
+          </button>
+        </div>
       </ng-template>
     </nz-empty>
 
     <!-- Catalogo non disponibile (errore di rete o vetrina vuota) -->
     <nz-empty
       *ngIf="!loading && autoList.length === 0"
-      nzNotFoundContent="Al momento non riusciamo a mostrarti i veicoli. Riprova tra poco oppure chiamaci."
+      nzNotFoundContent="Al momento non riusciamo a mostrare le auto. Riprova tra qualche istante oppure chiamaci."
+      [nzNotFoundFooter]="piedeCatalogo"
       [nzNotFoundImage]="'simple'">
-      <ng-template nz-empty-footer>
+      <ng-template #piedeCatalogo>
         <div class="empty-actions">
           <button type="button" nz-button nzType="primary" nzSize="large" (click)="caricaAuto()">
             <span nz-icon nzType="redo" nzTheme="outline"></span>
