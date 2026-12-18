@@ -82,6 +82,21 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   line-height: 1.2;
 }
 
+// Etichetta "Venduta" accanto al titolo (stesso stile della fascia VENDUTA dell'elenco)
+.sold-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(44, 62, 80, 0.88);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
 .detail-subtitle {
   margin: 4px 0 0;
   font-size: 14px;
@@ -449,7 +464,8 @@ $transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   margin: 12px 0;
   letter-spacing: -1px;
 
-  &.price-on-request {
+  &.price-on-request,
+  &.price-sold {
     font-size: 24px;
     letter-spacing: 0;
     line-height: 1.2;

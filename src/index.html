@@ -7,7 +7,42 @@
   <meta name="theme-color" content="#2c3e50">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/mc-auto-logo-circle.png">
+
+  <!-- Open Graph / Twitter Card (valori generici: le singole pagine li aggiornano).
+       canonical e og:url NON sono qui di proposito: questo file è servito identico per tutte le rotte,
+       quindi un valore fisso farebbe puntare ogni scheda auto alla home. Li imposta SeoService per pagina. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="M&C Auto">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="M&C Auto | Auto usate in vendita online – Alto Garda">
+  <meta property="og:description" content="M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.">
+  <meta property="og:image" content="https://mc-auto.it/images/mc-auto-logo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="M&C Auto | Auto usate in vendita online – Alto Garda">
+  <meta name="twitter:description" content="M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.">
+  <meta name="twitter:image" content="https://mc-auto.it/images/mc-auto-logo.jpg">
+
+  <!-- Dati strutturati dell'attività (dati presi dal footer del sito) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoDealer",
+    "name": "M&C Auto",
+    "url": "https://mc-auto.it/home",
+    "logo": "https://mc-auto.it/images/mc-auto-logo-circle.png",
+    "image": "https://mc-auto.it/images/mc-auto-logo.jpg",
+    "telephone": "+393341966609",
+    "areaServed": "Alto Garda",
+    "sameAs": ["https://www.facebook.com/automarisa"],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Porto Mantovano",
+      "addressCountry": "IT"
+    }
+  }
+  </script>
 </head>
 <body>
   <app-root></app-root>

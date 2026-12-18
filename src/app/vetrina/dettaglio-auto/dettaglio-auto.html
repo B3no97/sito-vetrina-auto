@@ -45,7 +45,10 @@
           <span class="back-label">Tutte le auto</span>
         </button>
         <div class="detail-heading">
-          <h1 class="detail-title">{{ auto.marca }} {{ auto.modello }}</h1>
+          <h1 class="detail-title">
+            {{ auto.marca }} {{ auto.modello }}
+            <span class="sold-badge" *ngIf="isVenduta">Venduta</span>
+          </h1>
           <p class="detail-subtitle" *ngIf="riepilogo">{{ riepilogo }}</p>
         </div>
       </div>
@@ -152,7 +155,7 @@
 
           <!-- PREZZO -->
           <nz-card class="price-card">
-            <div class="price-section">
+            <div class="price-section" *ngIf="!isVenduta; else autoVenduta">
               <span class="price-label">Prezzo di vendita</span>
               <div class="price-value" *ngIf="hasPrezzo; else prezzoSuRichiesta">
                 {{ getPrezzoVendita() | currency:'EUR':'symbol':'1.0-0':'it-IT' }}
@@ -162,6 +165,12 @@
               </ng-template>
               <span class="price-subtitle" *ngIf="hasPrezzo">IVA inclusa</span>
             </div>
+            <ng-template #autoVenduta>
+              <div class="price-section">
+                <span class="price-label">Stato</span>
+                <div class="price-value price-sold">Venduta</div>
+              </div>
+            </ng-template>
           </nz-card>
 
           <!-- DETTAGLI -->
@@ -191,44 +200,86 @@
               Contattaci
             </h2>
 
-            <div class="contact-info-box">
-              <p class="contact-message">
-                Ti interessa quest'auto? Scegli come contattarci.
-              </p>
-            </div>
+            <ng-container *ngIf="!isVenduta; else contattiVenduta">
+              <div class="contact-info-box">
+                <p class="contact-message">
+                  Ti interessa quest'auto? Scegli come contattarci.
+                </p>
+              </div>
 
-            <div class="actions-buttons">
-              <button
-                type="button"
-                nz-button
-                nzSize="large"
-                nzBlock
-                class="btn-phone"
-                (click)="chiamaOra()">
-                <span nz-icon nzType="phone" nzTheme="fill"></span>
-                Chiama ora
-              </button>
-              <button
-                type="button"
-                nz-button
-                nzSize="large"
-                nzBlock
-                class="btn-whatsapp"
-                (click)="inviaWhatsApp()">
-                <span nz-icon nzType="message" nzTheme="fill"></span>
-                WhatsApp
-              </button>
-              <button
-                type="button"
-                nz-button
-                nzSize="large"
-                nzBlock
-                class="btn-email"
-                (click)="inviaEmail()">
-                <span nz-icon nzType="mail" nzTheme="fill"></span>
-                Invia un'email
-              </button>
-            </div>
+              <div class="actions-buttons">
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-phone"
+                  (click)="chiamaOra()">
+                  <span nz-icon nzType="phone" nzTheme="fill"></span>
+                  Chiama ora
+                </button>
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-whatsapp"
+                  (click)="inviaWhatsApp()">
+                  <span nz-icon nzType="message" nzTheme="fill"></span>
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-email"
+                  (click)="inviaEmail()">
+                  <span nz-icon nzType="mail" nzTheme="fill"></span>
+                  Invia un'email
+                </button>
+              </div>
+            </ng-container>
+
+            <!-- Auto venduta: niente CTA di acquisto, ma strade per restare in contatto -->
+            <ng-template #contattiVenduta>
+              <div class="contact-info-box">
+                <p class="contact-message">
+                  Quest'auto è stata venduta. Guarda le altre auto disponibili o scrivici per cercarne una simile.
+                </p>
+              </div>
+              <div class="actions-buttons">
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-email"
+                  (click)="vediAutoDisponibili()">
+                  Vedi le auto disponibili
+                </button>
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-whatsapp"
+                  (click)="cercaAutoSimile()">
+                  <span nz-icon nzType="message" nzTheme="fill"></span>
+                  Cerca un'auto simile
+                </button>
+                <button
+                  type="button"
+                  nz-button
+                  nzSize="large"
+                  nzBlock
+                  class="btn-phone"
+                  (click)="chiamaOra()">
+                  <span nz-icon nzType="phone" nzTheme="fill"></span>
+                  Chiama ora
+                </button>
+              </div>
+            </ng-template>
             <p class="contact-address">
               Oppure scrivi a <a [href]="'mailto:' + email">{{ email }}</a>
             </p>
@@ -240,14 +291,25 @@
 
     <!-- BARRA AZIONI FISSA (solo schermi stretti): resta in fondo allo schermo mentre si scorre -->
     <div class="mobile-cta-bar">
-      <button type="button" nz-button nzSize="large" class="cta-call" (click)="chiamaOra()">
-        <span nz-icon nzType="phone" nzTheme="fill"></span>
-        Chiama
-      </button>
-      <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="inviaWhatsApp()">
-        <span nz-icon nzType="message" nzTheme="fill"></span>
-        WhatsApp
-      </button>
+      <ng-container *ngIf="!isVenduta; else barraVenduta">
+        <button type="button" nz-button nzSize="large" class="cta-call" (click)="chiamaOra()">
+          <span nz-icon nzType="phone" nzTheme="fill"></span>
+          Chiama
+        </button>
+        <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="inviaWhatsApp()">
+          <span nz-icon nzType="message" nzTheme="fill"></span>
+          WhatsApp
+        </button>
+      </ng-container>
+      <ng-template #barraVenduta>
+        <button type="button" nz-button nzSize="large" class="cta-call" (click)="vediAutoDisponibili()">
+          Auto disponibili
+        </button>
+        <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="cercaAutoSimile()">
+          <span nz-icon nzType="message" nzTheme="fill"></span>
+          Cerca simile
+        </button>
+      </ng-template>
     </div>
   </div>
 </div>
@@ -262,11 +324,17 @@
     <div class="description-content">
       <p *ngIf="descrizioneVetrina; else defaultDesc">{{ descrizioneVetrina }}</p>
       <ng-template #defaultDesc>
-        <p>
+        <p *ngIf="!isVenduta; else descrizioneVenduta">
           Per conoscere condizioni, dotazioni e documentazione di questa
           <strong>{{ auto.marca }} {{ auto.modello }}</strong>,
           contattaci al telefono o su WhatsApp.
         </p>
+        <ng-template #descrizioneVenduta>
+          <p>
+            Questa <strong>{{ auto.marca }} {{ auto.modello }}</strong> è stata venduta.
+            Contattaci al telefono o su WhatsApp: ti aiuteremo a trovarne una simile.
+          </p>
+        </ng-template>
       </ng-template>
     </div>
   </nz-card>

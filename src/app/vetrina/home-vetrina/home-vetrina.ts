@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Meta } from '@angular/platform-browser';
+import { SeoService } from '../../services/seo.service';
 import { FormsModule } from '@angular/forms';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
@@ -61,7 +61,7 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   private gestione = inject(GestioneService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private meta = inject(Meta);
+  private seo = inject(SeoService);
   private imageOptimizer = inject(ImageOptimizationService);
 
   autoList: AutoConImmagine[] = [];
@@ -104,9 +104,11 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   private urlTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit() {
-    this.meta.updateTag({
-      name: 'description',
-      content: 'M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.'
+    // La pagina elenco ha sempre lo stesso canonical, anche con filtri o ricerca applicati
+    this.seo.imposta({
+      title: 'M&C Auto | Auto usate in vendita online – Alto Garda',
+      description: 'M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.',
+      path: '/home'
     });
 
     // Ripristina i filtri dall'URL (link condivisibili e ritorno dal dettaglio)

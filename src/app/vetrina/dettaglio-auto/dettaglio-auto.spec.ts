@@ -64,4 +64,55 @@ describe('DettaglioAuto', () => {
 
     expect(fixture.componentInstance.auto).toBeNull();
   });
+
+  it('should keep an available car as available, with purchase CTAs', async () => {
+    const fixture = setup(vetrina);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const html: HTMLElement = fixture.nativeElement;
+
+    expect(component.isVenduta).toBeFalse();
+    expect(html.querySelector('.sold-badge')).toBeNull();
+    expect(html.querySelector('.btn-email')?.textContent).toContain('email');
+  });
+
+  it('should show a sold car as sold, without purchase CTAs but with alternatives', async () => {
+    const fixture = setup({ ...vetrina, prezzoVendita: 9000, stato: 'Venduta' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const html: HTMLElement = fixture.nativeElement;
+
+    expect(component.auto?.stato).toBe('Venduta');
+    expect(component.isVenduta).toBeTrue();
+    expect(html.querySelector('.sold-badge')?.textContent).toContain('Venduta');
+    expect(html.querySelector('.price-sold')).not.toBeNull();
+    expect(html.querySelector('.price-value:not(.price-sold)')).toBeNull();
+    expect(html.textContent).toContain('Vedi le auto disponibili');
+    expect(html.textContent).toContain('Cerca un\'auto simile');
+    expect(html.textContent).not.toContain('Ti interessa quest\'auto');
+    expect(TestBed.inject(Title).getTitle()).toContain('Venduta');
+  });
+
+  it('should write canonical, Open Graph and JSON-LD for the car', async () => {
+    const fixture = setup({ ...vetrina, prezzoVendita: 9000, immaginePrincipale: 'https://example.com/foto.jpg' });
+    await fixture.whenStable();
+
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://mc-auto.it/home/auto/7');
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://mc-auto.it/home/auto/7');
+    expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://example.com/foto.jpg');
+    const ld = JSON.parse(document.getElementById('seo-json-ld')!.textContent!);
+    expect(ld['@type']).toBe('Car');
+    expect(ld.offers.availability).toContain('InStock');
+  });
+
+  it('should mark a missing car as noindex without canonical', async () => {
+    const fixture = setup(null);
+    await fixture.whenStable();
+
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.getElementById('seo-json-ld')).toBeNull();
+  });
 });

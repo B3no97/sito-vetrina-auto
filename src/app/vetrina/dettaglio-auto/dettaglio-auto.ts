@@ -1,9 +1,10 @@
 import { Component, OnDestroy, OnInit, inject, ViewChild, HostListener } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
+import { SeoService } from '../../services/seo.service';
+import { creaSeoVeicolo } from '../../shared/seo-veicolo';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -12,8 +13,6 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzCarouselModule, NzCarouselComponent } from 'ng-zorro-antd/carousel';
 import { NzResultModule } from 'ng-zorro-antd/result';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NzMessageService } from 'ng-zorro-antd/message';
 import { CONTATTI, linkWhatsApp } from '../../shared/contatti';
 import { formattaDescrizione, formattaMarca, formattaNome } from '../../shared/testo.util';
 
@@ -49,11 +48,8 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private location = inject(Location);
-  private message = inject(NzMessageService);
-  private fb = inject(FormBuilder);
   private imageOptimizer = inject(ImageOptimizationService);
-  private title = inject(Title);
-  private meta = inject(Meta);
+  private seo = inject(SeoService);
 
   auto: Auto | null = null;
   autoId: number = 0;
@@ -66,10 +62,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   // Dati già formattati per il template
   specs: { label: string; value: string }[] = [];
   riepilogo = '';
-
-  // Form contatto
-  formContatto: FormGroup;
-  sendingMessage = false;
 
   // Immagini dalla galleria Supabase
   images: string[] = [];
@@ -93,13 +85,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   isCompact = false;  // < 992px: layout a colonna singola (stesso breakpoint del CSS)
 
   constructor() {
-    this.formContatto = this.fb.group({
-      nome: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      telefono: ['', Validators.required],
-      messaggio: ['', Validators.required]
-    });
-
     this.detectDevice();
   }
 
@@ -182,7 +167,7 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.meta.removeTag("name='robots'");
+    // I metadati SEO vengono riscritti dalla pagina successiva (SeoService)
     document.body.style.overflow = ''; // se si esce con la foto a schermo intero aperta
   }
 
@@ -195,12 +180,13 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
       if (!vetrina) {
         this.auto = null;
         this.loading = false;
-        this.title.setTitle('Auto non trovata | M&C Auto');
-        this.meta.updateTag({ name: 'robots', content: 'noindex' });
+        this.seo.imposta({
+          title: 'Auto non trovata | M&C Auto',
+          description: 'L\'auto che cerchi non è più disponibile. Guarda le altre auto usate in vendita da M&C Auto.',
+          robots: 'noindex'
+        });
         return;
       }
-
-      this.meta.removeTag("name='robots'");
 
       this.auto = {
         id: vetrina.autoId,
@@ -212,7 +198,7 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
         chilometraggio: vetrina.chilometraggio || 0,
         tipoCambio: formattaNome(vetrina.tipoCambio),
         dataAcquisto: '',
-        stato: 'Disponibile'
+        stato: vetrina.stato === 'Venduta' ? 'Venduta' : 'Disponibile'
       };
 
       this.prezzoVetrina = vetrina.prezzoVendita?.valueOf() || 0;
@@ -220,8 +206,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
       this.immaginePrincipale = vetrina.immaginePrincipale || '';
 
       this.preparaDatiVisualizzazione(this.auto, vetrina.cilindrataCc, vetrina.potenzaKw, vetrina.colore);
-      this.aggiornaMetaTag(this.auto);
-
       this.images = [];
       if (vetrina.immagini && vetrina.immagini.length > 0) {
         this.images = vetrina.immagini
@@ -237,6 +221,24 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
           this.images = [PLACEHOLDER_IMAGE];
         }
       }
+
+      // Metadati SEO della scheda (title, description, canonical, Open Graph, Twitter, JSON-LD)
+      this.seo.imposta(creaSeoVeicolo({
+        id: this.auto.id,
+        marca: this.auto.marca,
+        modello: this.auto.modello,
+        anno: this.auto.annoImmatricolazione,
+        chilometri: this.auto.chilometraggio,
+        carburante: this.auto.carburante,
+        cambio: this.auto.tipoCambio,
+        colore: formattaNome(vetrina.colore),
+        cilindrataCc: vetrina.cilindrataCc,
+        potenzaKw: vetrina.potenzaKw,
+        prezzo: this.prezzoVetrina,
+        venduta: this.isVenduta,
+        descrizione: this.descrizioneVetrina,
+        immagini: this.images
+      }));
 
       // ✅ Ottimizza immagini in base al device
       this.optimizeImages();
@@ -280,25 +282,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
     this.specs = voci.filter(voce => !!voce.value);
 
     this.riepilogo = [anno, km, auto.carburante, auto.tipoCambio].filter(Boolean).join(' · ');
-  }
-
-  /** Titolo e descrizione della pagina specifici per ogni veicolo (utili ai motori di ricerca). */
-  private aggiornaMetaTag(auto: Auto) {
-    const nome = `${auto.marca} ${auto.modello}`.trim();
-    const anno = auto.annoImmatricolazione ? ` ${auto.annoImmatricolazione}` : '';
-    this.title.setTitle(`${nome}${anno} | M&C Auto`);
-
-    const caratteristiche = [
-      auto.annoImmatricolazione ? String(auto.annoImmatricolazione) : '',
-      auto.chilometraggio ? `${auto.chilometraggio.toLocaleString('it-IT')} km` : '',
-      auto.carburante.toLowerCase(),
-      auto.tipoCambio ? `cambio ${auto.tipoCambio.toLowerCase()}` : ''
-    ].filter(Boolean).join(', ');
-
-    this.meta.updateTag({
-      name: 'description',
-      content: `${nome}${caratteristiche ? ': ' + caratteristiche : ''}. Guarda le foto e contatta M&C Auto per maggiori informazioni.`
-    });
   }
 
   /**
@@ -364,6 +347,29 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
     return this.prezzoVetrina > 0;
   }
 
+  get isVenduta(): boolean {
+    return this.auto?.stato === 'Venduta';
+  }
+
+  get nomeAuto(): string {
+    return this.auto ? `${this.auto.marca} ${this.auto.modello}`.trim() : '';
+  }
+
+  /** Auto venduta: porta all'elenco delle auto disponibili, partendo dalla stessa marca se ce ne sono. */
+  vediAutoDisponibili(): void {
+    const marca = this.auto?.marca;
+    this.router.navigate(['/home'], marca ? { queryParams: { marca } } : {});
+  }
+
+  /** Auto venduta: messaggio WhatsApp per cercare un'auto simile. */
+  cercaAutoSimile(): void {
+    if (!this.auto) return;
+    const anno = this.auto.annoImmatricolazione ? ` (${this.auto.annoImmatricolazione})` : '';
+    const messaggio = `Buongiorno, ho visto che ${this.nomeAuto}${anno} è stata venduta. ` +
+      `Sto cercando un'auto simile: potete aiutarmi? ${window.location.href}`;
+    window.open(linkWhatsApp(messaggio), '_blank', 'noopener');
+  }
+
   chiamaOra() {
     window.location.href = `tel:${CONTATTI.telefono}`;
   }
@@ -388,33 +394,5 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
       `e vorrei avere maggiori informazioni: ${window.location.href}`;
 
     window.open(linkWhatsApp(messaggio), '_blank', 'noopener');
-  }
-
-  async inviaRichiesta() {
-    if (!this.formContatto.valid || !this.auto) {
-      this.message.warning('Compila tutti i campi obbligatori');
-      return;
-    }
-
-    this.sendingMessage = true;
-    try {
-      const formValue = this.formContatto.value;
-
-      console.log('📧 Richiesta contatto:', {
-        auto: this.auto,
-        contatto: formValue
-      });
-
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      this.message.success('Richiesta inviata. Ti ricontatteremo al più presto.');
-      this.formContatto.reset();
-
-    } catch (error) {
-      console.error('❌ Errore invio richiesta:', error);
-      this.message.error('Non è stato possibile inviare la richiesta. Riprova o contattaci direttamente.');
-    } finally {
-      this.sendingMessage = false;
-    }
   }
 }
