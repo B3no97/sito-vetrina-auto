@@ -32,7 +32,7 @@ describe('DettaglioAuto', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '7' })) } },
-        { provide: GestioneService, useValue: { loadVetrinaByAuto: async () => risposta } }
+        { provide: GestioneService, useValue: { loadVetrinaByAutoConEsito: async () => ({ vetrina: risposta, esito: risposta ? 'ok' : 'non-trovata' }) } }
       ]
     });
     const fixture = TestBed.createComponent(DettaglioAutoComponent);

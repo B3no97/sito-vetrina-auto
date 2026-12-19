@@ -5,7 +5,7 @@ import { it_IT, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { registerLocaleData } from '@angular/common';
 import it from '@angular/common/locales/it';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 
 // ✅ Import icone Ant Design
 import { NZ_ICONS } from 'ng-zorro-antd/icon';
@@ -26,6 +26,7 @@ import {
   PictureOutline,
   ZoomInOutline
 } from '@ant-design/icons-angular/icons';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 registerLocaleData(it);
 
@@ -55,7 +56,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
     provideNzI18n(it_IT), 
     provideAnimationsAsync(), 
-    provideHttpClient(),
-    { provide: NZ_ICONS, useValue: icons }  // ✅ Aggiungi questa riga
+    provideHttpClient(withFetch()),
+    { provide: NZ_ICONS, useValue: icons }, provideClientHydration(withEventReplay())  // ✅ Aggiungi questa riga
   ]
 };

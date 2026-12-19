@@ -1,6 +1,5 @@
 {
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "https://gestionale-auto-backend.onrender.com/api/sitemap.xml" },
-    { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
+    { "source": "/sitemap.xml", "destination": "https://gestionale-auto-backend.onrender.com/api/sitemap.xml" }
   ]
 }
