@@ -4,7 +4,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'home',
-    title: 'M&C Auto | Auto usate in vendita – Alto Garda',
+    title: 'M&C Auto | Auto usate Arco e Riva del Garda',
     loadComponent: () => import('./vetrina/home-vetrina/home-vetrina').then(m => m.HomeVetrinaComponent)
   },
   {

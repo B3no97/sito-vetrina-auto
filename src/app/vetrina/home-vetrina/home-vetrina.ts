@@ -111,8 +111,8 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
   ngOnInit() {
     // La pagina elenco ha sempre lo stesso canonical, anche con filtri o ricerca applicati
     this.seo.imposta({
-      title: 'M&C Auto | Auto usate in vendita online – Alto Garda',
-      description: 'M&C Auto vende e acquista auto usate online, soprattutto in Alto Garda. Scopri le auto disponibili e contattaci su WhatsApp o per telefono.',
+      title: 'M&C Auto | Auto usate Arco e Riva del Garda',
+      description: 'Auto usate in vendita ad Arco, Riva del Garda e Alto Garda. M&C Auto: acquisto e vendita, auto disponibili online. Contattaci su WhatsApp o per telefono.',
       path: '/home'
     });
 

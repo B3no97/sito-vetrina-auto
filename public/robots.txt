@@ -2,5 +2,4 @@
 User-agent: *
 Allow: /
 
-# La sitemap dinamica (generata dal backend) verrà attivata in Fase 2.
-# Sitemap: https://mc-auto.it/sitemap.xml
+Sitemap: https://mc-auto.it/sitemap.xml
