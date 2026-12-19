@@ -381,6 +381,26 @@
     .separator {
       color: rgba(255, 255, 255, 0.4);
     }
+
+    // "Gestisci cookie" è un pulsante, ma deve avere l'aspetto degli altri link del footer
+    .link-button {
+      padding: 0;
+      font: inherit;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: none;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+
+      @include focus-ring(#ffffff);
+
+      &:hover {
+        color: #ffffff;
+      }
+    }
   }
 
   @media (max-width: 768px) {

@@ -1,0 +1,16 @@
+@if (consent.bannerVisibile()) {
+  <section class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-titolo" aria-describedby="cookie-testo">
+    <button type="button" class="cookie-chiudi" aria-label="Chiudi senza accettare" (click)="consent.rifiuta()">×</button>
+    <h2 id="cookie-titolo" class="cookie-titolo">Cookie e statistiche</h2>
+    <p id="cookie-testo" class="cookie-testo">
+      Usiamo Google Analytics per capire come viene usato il sito e migliorarlo, ma solo se acconsenti.
+      Se rifiuti o chiudi, non installiamo nessun cookie di analisi. Puoi cambiare idea in ogni momento da
+      «Gestisci cookie» in fondo alla pagina.
+      <a routerLink="/privacy" fragment="cookie">Maggiori informazioni</a>
+    </p>
+    <div class="cookie-azioni">
+      <button type="button" class="cookie-btn" (click)="consent.rifiuta()">Rifiuta</button>
+      <button type="button" class="cookie-btn" (click)="consent.accetta()">Accetta</button>
+    </div>
+  </section>
+}

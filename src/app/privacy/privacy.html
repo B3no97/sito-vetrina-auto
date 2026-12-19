@@ -1,0 +1,141 @@
+<main class="privacy">
+  <h1>Privacy e cookie</h1>
+  <p class="aggiornamento">Ultimo aggiornamento: {{ ultimoAggiornamento }}</p>
+
+  <p>
+    Questa pagina spiega come vengono trattati i dati personali di chi visita il sito mc-auto.it e come
+    contatta M&amp;C Auto, ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR) e dell'art. 122 del
+    D.Lgs. 196/2003 (Codice privacy).
+  </p>
+
+  <h2>1. Titolare del trattamento</h2>
+  <p>
+    M&amp;C AUTO SNC di Carlo Borroi e Marisa Cattoni<br />
+    Sede legale: Via Atene 12/D – 46047 Porto Mantovano (MN)<br />
+    P.IVA / C.F. 02774460204<br />
+    PEC: <a href="mailto:mcautosnc@arubapec.it">mcautosnc&#64;arubapec.it</a><br />
+    Telefono: <a href="tel:+393341966609">{{ telefono }}</a>
+  </p>
+
+  <h2>2. Quali dati trattiamo, perché e per quanto tempo</h2>
+  <p><strong>Dati di navigazione.</strong>
+    Visitando il sito, i server che lo forniscono ricevono dati tecnici come l'indirizzo IP, data e ora della
+    richiesta, pagina richiesta, tipo di browser e dispositivo. Servono a far funzionare il sito, a garantirne la
+    sicurezza e a individuare malfunzionamenti.
+    <em>Base giuridica:</em> legittimo interesse del titolare (art. 6.1.f GDPR).
+    <em>Conservazione:</em> per il tempo tecnicamente necessario, secondo le impostazioni dei fornitori di hosting.
+  </p>
+  <p><strong>Richieste di contatto.</strong>
+    Se ci chiami o ci scrivi su WhatsApp o via PEC, trattiamo i dati che ci comunichi (ad esempio nome, numero di
+    telefono, contenuto del messaggio) per risponderti e darti le informazioni richieste sui veicoli.
+    <em>Base giuridica:</em> misure precontrattuali adottate su tua richiesta e, se segue una compravendita,
+    esecuzione del contratto (art. 6.1.b GDPR).
+    <em>Conservazione:</em> per il tempo necessario a gestire la richiesta e, in caso di compravendita, per i
+    termini previsti dagli obblighi civilistici e fiscali.
+  </p>
+  @if (consent.analyticsConfigurato) {
+    <p><strong>Statistiche di utilizzo (Google Analytics).</strong>
+      Solo se acconsenti, misuriamo in forma statistica come viene usato il sito (pagine viste, clic su telefono
+      e WhatsApp) per migliorarne contenuti e funzionamento.
+      <em>Base giuridica:</em> il tuo consenso (art. 6.1.a GDPR e art. 122 Codice privacy), che puoi revocare in
+      ogni momento. Il rifiuto non limita in alcun modo l'uso del sito.
+      <em>Conservazione:</em> i dati di Analytics sono conservati per il periodo impostato nella proprietà
+      Google Analytics del sito.
+    </p>
+  }
+
+  <h2 id="cookie">3. Cookie</h2>
+  @if (consent.analyticsConfigurato) {
+    <p>
+      Il sito <strong>non usa cookie di profilazione né cookie pubblicitari</strong>. Usa Google Analytics 4
+      per le sole statistiche, e solo dopo il tuo consenso: finché non accetti, non viene caricato alcuno script di
+      Google e non viene installato alcun cookie di analisi.
+    </p>
+    <div class="tabella-scroll">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Fornitore</th><th>Finalità</th><th>Durata</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>_ga</code></td>
+            <td>Google Ireland Limited</td>
+            <td>Distingue i visitatori in forma statistica</td>
+            <td>2 anni</td>
+          </tr>
+          <tr>
+            <td><code>_ga_&lt;ID&gt;</code></td>
+            <td>Google Ireland Limited</td>
+            <td>Mantiene lo stato della sessione</td>
+            <td>2 anni</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Abbiamo disattivato le funzioni pubblicitarie di Google Analytics (Google Signals e personalizzazione degli
+      annunci). Secondo la documentazione di Google, Analytics 4 non registra né conserva gli indirizzi IP dei
+      visitatori.
+    </p>
+    <p>
+      Per ricordare la tua scelta usiamo la memoria locale del browser (<code>mc-auto-cookie-consent</code>):
+      è uno strumento tecnico, non traccia la navigazione e dura 6 mesi, dopo i quali ti chiederemo di nuovo.
+    </p>
+    <p>
+      <button type="button" class="btn-cookie" (click)="consent.riapri()">Modifica le tue scelte sui cookie</button>
+    </p>
+  } @else {
+    <p>
+      Questo sito <strong>non utilizza cookie di analisi, di profilazione né di terze parti</strong>. Non
+      richiede quindi il tuo consenso per i cookie.
+    </p>
+  }
+
+  <h2>4. A chi comunichiamo i dati</h2>
+  <ul>
+    <li>
+      Fornitori di servizi tecnici che gestiscono il sito, i suoi dati e le immagini degli annunci (tra cui Render
+      e Supabase), nominati responsabili del trattamento ai sensi dell'art. 28 GDPR.
+    </li>
+    @if (consent.analyticsConfigurato) {
+      <li>Google Ireland Limited, per le statistiche, solo se hai dato il consenso.</li>
+    }
+    <li>
+      Se scegli di contattarci su WhatsApp o di aprire la nostra pagina Facebook, lasci questo sito: il trattamento
+      successivo è regolato dalle informative di Meta Platforms. Il sito contiene soltanto un collegamento e non
+      carica plugin di Meta.
+    </li>
+  </ul>
+  <p>I tuoi dati non vengono diffusi né venduti.</p>
+
+  <h2>5. Trasferimenti fuori dallo Spazio Economico Europeo</h2>
+  <p>
+    Alcuni fornitori possono trattare dati fuori dallo Spazio Economico Europeo. In tal caso il trasferimento
+    avviene solo con le garanzie previste dal GDPR (decisione di adeguatezza, comprese le certificazioni al
+    EU-US Data Privacy Framework, oppure clausole contrattuali standard).
+  </p>
+
+  <h2>6. I tuoi diritti</h2>
+  <p>
+    Puoi chiederci in qualsiasi momento l'accesso ai tuoi dati, la rettifica, la cancellazione, la limitazione del
+    trattamento, la portabilità e opporti al trattamento (artt. 15-22 GDPR). Dove il trattamento si basa sul
+    consenso, puoi revocarlo in ogni momento senza pregiudicare la liceità del trattamento già effettuato.
+  </p>
+  <p>
+    Per esercitare i diritti scrivi alla PEC indicata sopra o telefona al {{ telefono }}. Hai inoltre il diritto di
+    proporre reclamo al Garante per la protezione dei dati personali
+    (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).
+  </p>
+
+  <h2>7. Conferimento dei dati</h2>
+  <p>
+    Navigare il sito non richiede di fornire dati. Contattarci è facoltativo, ma senza i dati necessari non
+    possiamo rispondere alla tua richiesta.
+  </p>
+
+  <h2>8. Modifiche a questa pagina</h2>
+  <p>
+    Possiamo aggiornare questa informativa, ad esempio se cambiano i servizi usati dal sito. La data in alto indica
+    l'ultima versione. <a routerLink="/home">Torna alla vetrina</a>.
+  </p>
+</main>

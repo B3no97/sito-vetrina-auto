@@ -1,0 +1,101 @@
+.cookie-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  background: #ffffff;
+  color: #1f2d3a;
+  border: 1px solid #e3e7ea;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(16, 24, 40, 0.18);
+}
+
+.cookie-titolo {
+  margin: 0 32px 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cookie-testo {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+
+  a {
+    color: #2c3e50;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.cookie-azioni {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+// Stesso stile per i due pulsanti: nessuna scelta è messa in evidenza rispetto all'altra
+.cookie-btn {
+  min-width: 120px;
+  min-height: 44px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: #2c3e50;
+  border: 2px solid #2c3e50;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #3d546b;
+    border-color: #3d546b;
+  }
+}
+
+.cookie-chiudi {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  color: #5b6874;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    color: #1f2d3a;
+  }
+}
+
+.cookie-btn:focus-visible,
+.cookie-chiudi:focus-visible,
+.cookie-testo a:focus-visible {
+  outline: 3px solid #1677ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .cookie-banner {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 16px;
+  }
+
+  .cookie-azioni {
+    flex-direction: column-reverse;
+  }
+
+  .cookie-btn {
+    width: 100%;
+  }
+}
