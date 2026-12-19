@@ -85,18 +85,28 @@ export class GestioneService {
   // ========== API VETRINA (backend Spring Boot) ==========
 
   async loadVetrinaByAuto(autoId: number): Promise<VetrinaCompleta | null> {
+    return (await this.loadVetrinaByAutoConEsito(autoId)).vetrina;
+  }
+
+  /**
+   * Come loadVetrinaByAuto, ma distingue "auto inesistente" (404) da un errore del backend
+   * (spento, lento, rete): serve al rendering lato server per rispondere con lo stato HTTP giusto.
+   */
+  async loadVetrinaByAutoConEsito(
+    autoId: number
+  ): Promise<{ vetrina: VetrinaCompleta | null; esito: 'ok' | 'non-trovata' | 'errore' }> {
     try {
       const response = await firstValueFrom(
         this.http.get<VetrinaCompleta>(`${this.backendUrl}/vetrina/${autoId}`)
       );
-      return response;
+      return { vetrina: response, esito: 'ok' };
     } catch (error) {
       // Se l'auto non ha vetrina, ritorna null invece di loggare errore
       if ((error as any)?.status === 404) {
-        return null;
+        return { vetrina: null, esito: 'non-trovata' };
       }
       console.error('Errore caricamento vetrina:', error);
-      return null;
+      return { vetrina: null, esito: 'errore' };
     }
   }
 
