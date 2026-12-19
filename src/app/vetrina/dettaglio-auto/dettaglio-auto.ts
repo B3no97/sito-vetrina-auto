@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, inject, ViewChild, HostListener, PLATFORM_ID, RESPONSE_INIT } from '@angular/core';
-import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject, ViewChild, HostListener } from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
@@ -50,9 +50,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   private location = inject(Location);
   private imageOptimizer = inject(ImageOptimizationService);
   private seo = inject(SeoService);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  /** Solo lato server: permette di rispondere con 404/503 invece di 200 sulle schede non valide */
-  private readonly rispostaServer = inject(RESPONSE_INIT, { optional: true });
 
   auto: Auto | null = null;
   autoId: number = 0;
@@ -103,7 +100,6 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   }
 
   private detectDevice() {
-    if (!this.isBrowser) return; // lato server non esiste la finestra: restano i valori di default
     this.isMobile = window.innerWidth < 768;
     this.isCompact = window.innerWidth < 992;
   }
@@ -130,13 +126,13 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
   apriLightbox(index: number): void {
     this.lightboxIndex = index;
     this.lightboxAperto = true;
-    if (this.isBrowser) document.body.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
   }
 
   chiudiLightbox(): void {
     if (!this.lightboxAperto) return;
     this.lightboxAperto = false;
-    if (this.isBrowser) document.body.style.overflow = '';
+    document.body.style.overflow = '';
     this.vaiAllaFoto(this.lightboxIndex); // il carousel resta sulla foto vista
   }
 
@@ -172,20 +168,16 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     // I metadati SEO vengono riscritti dalla pagina successiva (SeoService)
-    if (this.isBrowser) document.body.style.overflow = ''; // se si esce con la foto a schermo intero aperta
+    document.body.style.overflow = ''; // se si esce con la foto a schermo intero aperta
   }
 
   async caricaDettaglio() {
     this.loading = true;
     this.currentSlide = 0;
     try {
-      const { vetrina, esito } = await this.gestione.loadVetrinaByAutoConEsito(this.autoId);
+      const vetrina = await this.gestione.loadVetrinaByAuto(this.autoId);
 
       if (!vetrina) {
-        if (this.rispostaServer) {
-          // 404 se l'auto non esiste; 503 (temporaneo) se il backend non ha risposto: così Google riprova
-          this.rispostaServer.status = esito === 'errore' ? 503 : 404;
-        }
         this.auto = null;
         this.loading = false;
         this.seo.imposta({
