@@ -27,6 +27,14 @@ describe('App', () => {
     expect(el.querySelector('nz-footer')?.textContent).toContain('M&C AUTO SNC');
   });
 
+  it('should link to the privacy page from the footer', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('nz-footer a[href="/privacy"]')?.textContent).toContain('Privacy');
+  });
+
   it('should link the logo to the home page', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

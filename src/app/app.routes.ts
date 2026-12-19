@@ -12,6 +12,11 @@ export const routes: Routes = [
     title: 'Scheda auto | M&C Auto',
     loadComponent: () => import('./vetrina/dettaglio-auto/dettaglio-auto').then(m => m.DettaglioAutoComponent)
   },
+  {
+    path: 'privacy',
+    title: 'Privacy | M&C Auto',
+    loadComponent: () => import('./privacy/privacy').then(m => m.PrivacyComponent)
+  },
   // Qualsiasi altro indirizzo riporta alla vetrina invece di mostrare una pagina vuota
   { path: '**', redirectTo: 'home' }
 ];
