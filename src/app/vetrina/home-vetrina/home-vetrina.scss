@@ -482,3 +482,59 @@
     transform: none;
   }
 }
+
+// ========== COME FUNZIONA ==========
+.come-funziona {
+  margin-top: 40px;
+  padding: 24px;
+  background: var(--mc-surface, #fff);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+
+  @media (max-width: 768px) { margin-top: 28px; padding: 16px; }
+}
+
+.come-funziona-titolo {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  color: var(--mc-text);
+}
+
+.come-funziona-passi {
+  list-style: none;
+  counter-reset: passo;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 24px;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; gap: 12px; }
+
+  li {
+    counter-increment: passo;
+    position: relative;
+    padding-left: 40px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--mc-text-muted);
+
+    &::before {
+      content: counter(passo);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--mc-primary);
+      color: #fff;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  strong { display: block; color: var(--mc-text); font-weight: 600; }
+}
