@@ -107,7 +107,7 @@
             class="reset-link"
             (click)="resetFiltri()">
             <span nz-icon nzType="redo" nzTheme="outline"></span>
-            Azzera filtri
+            <span>Azzera filtri</span>
           </button>
 
           <label class="sold-toggle">
@@ -263,12 +263,12 @@
             class="detail-button"
             [routerLink]="percorsoScheda(auto)"
             [attr.aria-label]="'Vedi i dettagli di ' + auto.marca + ' ' + auto.modello">
-            Vedi i dettagli
+            <span>Vedi i dettagli</span>
             <span nz-icon nzType="arrow-right"></span>
           </a>
           <ng-template #bottoneVenduta>
             <button nz-button nzBlock nzSize="large" class="detail-button" disabled>
-              Non più disponibile
+              <span>Non più disponibile</span>
             </button>
           </ng-template>
 
@@ -293,14 +293,14 @@
         <div class="empty-actions">
           <a nz-button nzType="primary" nzSize="large" [href]="whatsappRicerca" target="_blank" rel="noopener">
             <span nz-icon nzType="message" nzTheme="fill"></span>
-            {{ testoRichiestaSimile }}
+            <span>{{ testoRichiestaSimile }}</span>
           </a>
           <button *ngIf="venduteNascoste > 0" type="button" nz-button nzSize="large" (click)="mostraVendute = true; applicaFiltri()">
-            Mostra le vendute
+            <span>Mostra le vendute</span>
           </button>
           <button type="button" nz-button nzSize="large" (click)="resetFiltri()">
             <span nz-icon nzType="redo" nzTheme="outline"></span>
-            Azzera filtri
+            <span>Azzera filtri</span>
           </button>
         </div>
       </ng-template>
@@ -316,11 +316,11 @@
         <div class="empty-actions">
           <button type="button" nz-button nzType="primary" nzSize="large" (click)="caricaAuto()">
             <span nz-icon nzType="redo" nzTheme="outline"></span>
-            Riprova
+            <span>Riprova</span>
           </button>
           <a nz-button nzSize="large" href="tel:+393341966609">
             <span nz-icon nzType="phone" nzTheme="fill"></span>
-            Chiamaci
+            <span>Chiamaci</span>
           </a>
         </div>
       </ng-template>

@@ -29,7 +29,7 @@
     nzSubTitle="L'auto che cerchi non è più disponibile. Guarda le altre auto in vendita.">
     <div nz-result-extra>
       <button type="button" nz-button nzType="primary" (click)="vaiAllaVetrina()">
-        Vedi tutte le auto
+        <span>Vedi tutte le auto</span>
       </button>
     </div>
   </nz-result>
@@ -216,7 +216,7 @@
                   class="btn-phone"
                   (click)="chiamaOra()">
                   <span nz-icon nzType="phone" nzTheme="fill"></span>
-                  Chiama ora
+                  <span>Chiama ora</span>
                 </button>
                 <button
                   type="button"
@@ -226,7 +226,7 @@
                   class="btn-whatsapp"
                   (click)="inviaWhatsApp()">
                   <span nz-icon nzType="message" nzTheme="fill"></span>
-                  WhatsApp
+                  <span>WhatsApp</span>
                 </button>
                 <button
                   type="button"
@@ -236,7 +236,7 @@
                   class="btn-email"
                   (click)="inviaEmail()">
                   <span nz-icon nzType="mail" nzTheme="fill"></span>
-                  Invia un'email
+                  <span>Invia un'email</span>
                 </button>
               </div>
             </ng-container>
@@ -256,7 +256,7 @@
                   nzBlock
                   class="btn-email"
                   (click)="vediAutoDisponibili()">
-                  Vedi le auto disponibili
+                  <span>Vedi le auto disponibili</span>
                 </button>
                 <button
                   type="button"
@@ -266,7 +266,7 @@
                   class="btn-whatsapp"
                   (click)="cercaAutoSimile()">
                   <span nz-icon nzType="message" nzTheme="fill"></span>
-                  Cerca un'auto simile
+                  <span>Cerca un'auto simile</span>
                 </button>
                 <button
                   type="button"
@@ -276,7 +276,7 @@
                   class="btn-phone"
                   (click)="chiamaOra()">
                   <span nz-icon nzType="phone" nzTheme="fill"></span>
-                  Chiama ora
+                  <span>Chiama ora</span>
                 </button>
               </div>
             </ng-template>
@@ -294,20 +294,20 @@
       <ng-container *ngIf="!isVenduta; else barraVenduta">
         <button type="button" nz-button nzSize="large" class="cta-call" (click)="chiamaOra()">
           <span nz-icon nzType="phone" nzTheme="fill"></span>
-          Chiama
+          <span>Chiama</span>
         </button>
         <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="inviaWhatsApp()">
           <span nz-icon nzType="message" nzTheme="fill"></span>
-          WhatsApp
+          <span>WhatsApp</span>
         </button>
       </ng-container>
       <ng-template #barraVenduta>
         <button type="button" nz-button nzSize="large" class="cta-call" (click)="vediAutoDisponibili()">
-          Auto disponibili
+          <span>Auto disponibili</span>
         </button>
         <button type="button" nz-button nzSize="large" class="cta-whatsapp" (click)="cercaAutoSimile()">
           <span nz-icon nzType="message" nzTheme="fill"></span>
-          Cerca simile
+          <span>Cerca simile</span>
         </button>
       </ng-template>
     </div>
