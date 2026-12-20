@@ -1,3 +1,4 @@
+import { slugAuto } from './slug-auto';
 import { SITE_NAME, SITE_URL, SeoData } from '../services/seo.service';
 
 export interface DatiSeoVeicolo {
@@ -41,7 +42,7 @@ function tronca(testo: string, max: number): string {
 export function creaSeoVeicolo(d: DatiSeoVeicolo): SeoData {
   const nome = `${d.marca} ${d.modello}`.trim();
   const nomeAnno = d.anno ? `${nome} ${d.anno}` : nome;
-  const path = `/home/auto/${d.id}`;
+  const path = `/home/auto/${slugAuto(d.id, d.marca, d.modello, d.anno)}`;
   const hasPrezzo = d.prezzo > 0;
 
   const caratteristiche = [

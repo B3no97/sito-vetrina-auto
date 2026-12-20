@@ -24,7 +24,7 @@ describe('creaSeoVeicolo', () => {
     expect(seo.title).toBe('Fiat Panda 2019 usata in vendita | M&C Auto');
     expect(seo.description).toContain('85.000 km');
     expect(seo.description).toContain('9.500');
-    expect(seo.path).toBe('/home/auto/12');
+    expect(seo.path).toBe('/home/auto/12-fiat-panda-2019');
     expect(seo.image).toBe('https://example.com/a.jpg');
     expect(seo.robots).toBeUndefined();
   });

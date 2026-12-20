@@ -19,6 +19,7 @@ import { LucideAngularModule, Calendar, Gauge, Fuel, Cog, Globe, MapPin, Car } f
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { corrispondeRicerca, formattaMarca, formattaNome, normalizzaChiave } from '../../shared/testo.util';
 import { linkWhatsApp } from '../../shared/contatti';
+import { slugAuto } from '../../shared/slug-auto';
 
 interface AutoConImmagine extends Auto {
   categoria: Categoria;
@@ -130,6 +131,11 @@ export class HomeVetrinaComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     clearTimeout(this.urlTimer);
+  }
+
+  /** Indirizzo descrittivo della scheda (es. /home/auto/20-jeep-compass-2018) */
+  percorsoScheda(auto: Auto): string[] {
+    return ['/home/auto', slugAuto(auto.id, auto.marca, auto.modello, auto.annoImmatricolazione)];
   }
 
   async caricaAuto() {

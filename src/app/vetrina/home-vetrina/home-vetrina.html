@@ -181,7 +181,7 @@
               </div>
               <a
                 class="auto-image-link"
-                [routerLink]="isVenduta(auto) ? null : ['/home/auto', auto.id]"
+                [routerLink]="isVenduta(auto) ? null : percorsoScheda(auto)"
                 tabindex="-1"
                 aria-hidden="true">
                 <img
@@ -207,7 +207,7 @@
               <a
                 *ngIf="!isVenduta(auto); else titoloVenduta"
                 class="auto-title-link"
-                [routerLink]="['/home/auto', auto.id]">
+                [routerLink]="percorsoScheda(auto)">
                 {{ auto.marca }} {{ auto.modello }}
               </a>
               <ng-template #titoloVenduta>{{ auto.marca }} {{ auto.modello }}</ng-template>
@@ -260,7 +260,7 @@
             nzBlock
             nzSize="large"
             class="detail-button"
-            [routerLink]="['/home/auto', auto.id]"
+            [routerLink]="percorsoScheda(auto)"
             [attr.aria-label]="'Vedi i dettagli di ' + auto.marca + ' ' + auto.modello">
             Vedi i dettagli
             <span nz-icon nzType="arrow-right"></span>

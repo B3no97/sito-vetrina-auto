@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -24,14 +25,14 @@ describe('DettaglioAuto', () => {
     stato: 'Disponibile'
   };
 
-  function setup(risposta: unknown) {
+  function setup(risposta: unknown, id = '7') {
     TestBed.configureTestingModule({
       imports: [DettaglioAutoComponent],
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '7' })) } },
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id })) } },
         { provide: GestioneService, useValue: { loadVetrinaByAutoConEsito: async () => ({ vetrina: risposta, esito: risposta ? 'ok' : 'non-trovata' }) } }
       ]
     });
@@ -99,12 +100,40 @@ describe('DettaglioAuto', () => {
     const fixture = setup({ ...vetrina, prezzoVendita: 9000, immaginePrincipale: 'https://example.com/foto.jpg' });
     await fixture.whenStable();
 
-    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://mc-auto.it/home/auto/7');
-    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://mc-auto.it/home/auto/7');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://mc-auto.it/home/auto/7-fiat-panda-2019');
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://mc-auto.it/home/auto/7-fiat-panda-2019');
     expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://example.com/foto.jpg');
     const ld = JSON.parse(document.getElementById('seo-json-ld')!.textContent!);
     expect(ld['@type']).toBe('Car');
     expect(ld.offers.availability).toContain('InStock');
+  });
+
+  it('should move an old numeric address to the descriptive one and keep the same canonical', async () => {
+    const fixture = setup({ ...vetrina, prezzoVendita: 9000 }, '7');
+    const location = TestBed.inject(Location);
+    spyOn(location, 'replaceState');
+    await fixture.whenStable();
+
+    expect(location.replaceState).toHaveBeenCalledWith('/home/auto/7-fiat-panda-2019');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://mc-auto.it/home/auto/7-fiat-panda-2019');
+  });
+
+  it('should not rewrite the address when it is already the descriptive one', async () => {
+    const fixture = setup({ ...vetrina, prezzoVendita: 9000 }, '7-fiat-panda-2019');
+    const location = TestBed.inject(Location);
+    spyOn(location, 'replaceState');
+    await fixture.whenStable();
+
+    expect(location.replaceState).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.auto?.id).toBe(7);
+  });
+
+  it('should treat an address without a valid id as not found', async () => {
+    const fixture = setup(vetrina, 'fiat-panda');
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.auto).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
   });
 
   it('should mark a missing car as noindex without canonical', async () => {

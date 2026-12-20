@@ -5,6 +5,7 @@ import { GestioneService, Auto } from '../../services/gestione.service';
 import { ImageOptimizationService } from '../../services/image-optimization.service';
 import { SeoService } from '../../services/seo.service';
 import { creaSeoVeicolo } from '../../shared/seo-veicolo';
+import { idDaParametro, slugAuto } from '../../shared/slug-auto';
 
 // NG-ZORRO
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -56,6 +57,8 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
 
   auto: Auto | null = null;
   autoId: number = 0;
+  /** Valore dell'indirizzo come arrivato ('20' oppure '20-jeep-compass-2018') */
+  private parametroId = '';
   loading = true;
 
   // Dati vetrina
@@ -164,7 +167,8 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (id) {
-        this.autoId = parseInt(id, 10);
+        this.parametroId = id;
+        this.autoId = idDaParametro(id);
         this.caricaDettaglio();
       }
     });
@@ -179,7 +183,9 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.currentSlide = 0;
     try {
-      const { vetrina, esito } = await this.gestione.loadVetrinaByAutoConEsito(this.autoId);
+      const { vetrina, esito } = Number.isFinite(this.autoId)
+        ? await this.gestione.loadVetrinaByAutoConEsito(this.autoId)
+        : { vetrina: null, esito: 'non-trovata' as const };
 
       if (!vetrina) {
         if (this.rispostaServer) {
@@ -228,6 +234,13 @@ export class DettaglioAutoComponent implements OnInit, OnDestroy {
         } else {
           this.images = [PLACEHOLDER_IMAGE];
         }
+      }
+
+      // Indirizzo vecchio ("/home/auto/20") o slug non aggiornato: si porta quello corretto senza ricaricare
+      const slug = slugAuto(this.auto.id, this.auto.marca, this.auto.modello, this.auto.annoImmatricolazione);
+      if (this.isBrowser && this.parametroId !== slug) {
+        this.location.replaceState(`/home/auto/${slug}`);
+        this.parametroId = slug;
       }
 
       // Metadati SEO della scheda (title, description, canonical, Open Graph, Twitter, JSON-LD)
