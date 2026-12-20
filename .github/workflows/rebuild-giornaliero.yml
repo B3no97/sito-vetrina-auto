@@ -1,0 +1,42 @@
+# Ripubblica ogni giorno il sito su Vercel, così le pagine pre-generate
+# (home e schede auto) riflettono lo stato attuale delle auto (vendute, nuove, prezzi).
+# Richiede il secret VERCEL_DEPLOY_HOOK_URL (Settings > Secrets and variables > Actions).
+name: Ripubblicazione giornaliera
+
+on:
+  schedule:
+    - cron: '30 4 * * *' # 04:30 UTC = 05:30 inverno / 06:30 estate in Italia
+  workflow_dispatch:
+
+# Una sola ripubblicazione alla volta
+concurrency:
+  group: rebuild-vercel
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Richiama il Deploy Hook di Vercel
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK_URL non configurato"
+            exit 1
+          fi
+          for tentativo in 1 2 3; do
+            # L'URL contiene il token: non viene mai stampato
+            codice=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$HOOK_URL" || echo 000)
+            if [ "$codice" -ge 200 ] && [ "$codice" -lt 300 ]; then
+              echo "Ripubblicazione avviata (HTTP $codice)"
+              exit 0
+            fi
+            echo "Tentativo $tentativo non riuscito (HTTP $codice)"
+            sleep $((tentativo * 15))
+          done
+          echo "::error::Deploy Hook non raggiungibile dopo 3 tentativi"
+          exit 1
