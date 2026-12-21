@@ -80,6 +80,8 @@
                 <div nz-carousel-content *ngFor="let img of imagesOptimized; let i = index">
                   <div class="carousel-image" (click)="apriLightbox(i)">
                     <img
+                      width="1200"
+                      height="800"
                       [src]="img"
                       [srcset]="getImageSrcSet(images[i])"
                       [alt]="auto.marca + ' ' + auto.modello + ', foto ' + (i + 1)"
@@ -139,7 +141,7 @@
                 (click)="vaiAllaFoto(i)"
                 [attr.aria-label]="'Mostra la foto ' + (i + 1) + ' di ' + thumbs.length"
                 [attr.aria-current]="i === currentSlide ? 'true' : null">
-                <img [src]="thumb" alt="" loading="lazy" decoding="async" (error)="onImageError($event)" />
+                <img [src]="thumb" alt="" width="120" height="80" loading="lazy" decoding="async" (error)="onImageError($event)" />
               </button>
             </div>
           </nz-card>

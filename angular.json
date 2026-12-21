@@ -30,7 +30,18 @@
               }
             ],
             "styles": [
-              "./node_modules/ng-zorro-antd/ng-zorro-antd.min.css",
+              "./node_modules/ng-zorro-antd/style/index.min.css",
+              "./node_modules/ng-zorro-antd/layout/style/index.min.css",
+              "./node_modules/ng-zorro-antd/grid/style/index.min.css",
+              "./node_modules/ng-zorro-antd/button/style/index.min.css",
+              "./node_modules/ng-zorro-antd/input/style/index.min.css",
+              "./node_modules/ng-zorro-antd/select/style/index.min.css",
+              "./node_modules/ng-zorro-antd/empty/style/index.min.css",
+              "./node_modules/ng-zorro-antd/card/style/index.min.css",
+              "./node_modules/ng-zorro-antd/divider/style/index.min.css",
+              "./node_modules/ng-zorro-antd/switch/style/index.min.css",
+              "./node_modules/ng-zorro-antd/carousel/style/index.min.css",
+              "./node_modules/ng-zorro-antd/result/style/index.min.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",

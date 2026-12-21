@@ -57,9 +57,10 @@
         </nz-col>
 
         <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="7">
+          <label class="sr-only" for="filtro-categoria">Categoria</label>
           <nz-select
+            nzId="filtro-categoria"
             nzSize="large"
-            aria-label="Categoria"
             [(ngModel)]="categoria"
             (ngModelChange)="onCategoriaChange()"
             style="width: 100%;">
@@ -72,7 +73,9 @@
         </nz-col>
 
         <nz-col [nzXs]="24" [nzSm]="12" [nzMd]="7">
+          <label class="sr-only" for="filtro-marca">Marca</label>
           <nz-select
+            nzId="filtro-marca"
             nzSize="large"
             nzPlaceHolder="Tutte le marche"
             [(ngModel)]="selectedMarca"
@@ -116,10 +119,10 @@
           </label>
 
           <span class="sort-group">
-            <span class="sort-label" id="sort-label">Ordina per</span>
+            <label class="sort-label" for="ordina">Ordina per</label>
             <nz-select
               class="sort-select"
-              aria-labelledby="sort-label"
+              nzId="ordina"
               [(ngModel)]="ordinamento"
               (ngModelChange)="applicaFiltri()">
               <nz-option
@@ -187,6 +190,8 @@
                 aria-hidden="true">
                 <img
                   class="auto-image"
+                  width="600"
+                  height="400"
                   [alt]="auto.marca + ' ' + auto.modello"
                   [src]="getImageUrl(auto)"
                   [srcset]="getImageSrcSet(auto)"
