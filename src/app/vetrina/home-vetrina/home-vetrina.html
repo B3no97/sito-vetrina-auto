@@ -177,7 +177,7 @@
           [nzBordered]="false"
           [nzCover]="coverTemplate">
 
-          <!-- Immagine: ottimizzata con srcset e priorità LCP; cliccabile solo se l'auto è disponibile -->
+          <!-- Immagine: ottimizzata con srcset e priorità LCP; apre la scheda anche per le auto vendute -->
           <ng-template #coverTemplate>
             <div class="auto-image-wrapper">
               <div class="venduta-overlay" *ngIf="isVenduta(auto)">
@@ -185,7 +185,7 @@
               </div>
               <a
                 class="auto-image-link"
-                [routerLink]="isVenduta(auto) ? null : percorsoScheda(auto)"
+                [routerLink]="percorsoScheda(auto)"
                 tabindex="-1"
                 aria-hidden="true">
                 <img
@@ -211,12 +211,11 @@
           <div class="auto-info">
             <h2 class="auto-title">
               <a
-                *ngIf="!isVenduta(auto); else titoloVenduta"
                 class="auto-title-link"
-                [routerLink]="percorsoScheda(auto)">
+                [routerLink]="percorsoScheda(auto)"
+                [attr.aria-label]="'Vedi la scheda di ' + auto.marca + ' ' + auto.modello + (isVenduta(auto) ? ', auto venduta' : '')">
                 {{ auto.marca }} {{ auto.modello }}
               </a>
-              <ng-template #titoloVenduta>{{ auto.marca }} {{ auto.modello }}</ng-template>
             </h2>
 
             <div class="auto-price">
@@ -260,22 +259,19 @@
 
           <!-- Azione -->
           <a
-            *ngIf="!isVenduta(auto); else bottoneVenduta"
             nz-button
-            nzType="primary"
+            [nzType]="isVenduta(auto) ? 'default' : 'primary'"
             nzBlock
             nzSize="large"
             class="detail-button"
+            [class.sold-detail-button]="isVenduta(auto)"
             [routerLink]="percorsoScheda(auto)"
-            [attr.aria-label]="'Vedi i dettagli di ' + auto.marca + ' ' + auto.modello">
-            <span>Vedi i dettagli</span>
+            [attr.aria-label]="isVenduta(auto)
+              ? 'Consulta la scheda dell\'auto venduta ' + auto.marca + ' ' + auto.modello
+              : 'Vedi i dettagli di ' + auto.marca + ' ' + auto.modello">
+            <span>{{ isVenduta(auto) ? 'Vedi scheda (venduta)' : 'Vedi i dettagli' }}</span>
             <span nz-icon nzType="arrow-right"></span>
           </a>
-          <ng-template #bottoneVenduta>
-            <button nz-button nzBlock nzSize="large" class="detail-button" disabled>
-              <span>Non più disponibile</span>
-            </button>
-          </ng-template>
 
         </nz-card>
       </nz-col>
