@@ -88,7 +88,7 @@ describe('HomeVetrina', () => {
     expect(detailLink?.hasAttribute('disabled')).toBeFalse();
     expect(soldCard!.textContent).toContain('VENDUTA');
     expect(soldCard!.textContent).toContain('Venduta');
-    expect(soldCard!.textContent).not.toContain('€ 21.000');
+    expect(soldCard!.querySelector('.auto-price')?.textContent?.trim()).toBe('Venduta');
   });
 
   it('should merge brands written in different ways (FIAT / Fiat)', () => {
