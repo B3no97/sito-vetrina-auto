@@ -96,6 +96,23 @@ describe('DettaglioAuto', () => {
     expect(TestBed.inject(Title).getTitle()).toContain('Venduta');
   });
 
+  it('should keep sold vehicle pages indexable without publishing an active offer in JSON-LD', async () => {
+    const fixture = setup({
+      ...vetrina,
+      prezzoVendita: 9000,
+      immaginePrincipale: 'https://example.com/foto.jpg',
+      stato: 'Venduta'
+    });
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Title).getTitle()).toContain('Venduta');
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('auto venduta');
+
+    const ld = JSON.parse(document.getElementById('seo-json-ld')!.textContent!);
+    expect(ld['@type']).toBe('Car');
+    expect(ld['offers']).toBeUndefined();
+  });
+
   it('should write canonical, Open Graph and JSON-LD for the car', async () => {
     const fixture = setup({ ...vetrina, prezzoVendita: 9000, immaginePrincipale: 'https://example.com/foto.jpg' });
     await fixture.whenStable();
