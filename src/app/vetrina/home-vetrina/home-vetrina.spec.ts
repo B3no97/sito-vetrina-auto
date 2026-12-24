@@ -71,6 +71,26 @@ describe('HomeVetrina', () => {
     expect(stati[stati.length - 1]).toBe('Venduta');
   });
 
+  it('should keep sold cars accessible as historical detail pages without presenting them as available', () => {
+    component.mostraVendute = true;
+    component.applicaFiltri(false);
+    fixture.detectChanges();
+
+    const soldCard: HTMLElement | null = fixture.nativeElement.querySelector('.auto-card.venduta');
+    expect(soldCard).not.toBeNull();
+
+    const titleLink = soldCard!.querySelector<HTMLAnchorElement>('.auto-title-link');
+    const detailLink = soldCard!.querySelector<HTMLAnchorElement>('.detail-button');
+
+    expect(titleLink?.getAttribute('href')).toBe('/home/auto/2-audi-modello-2-2020');
+    expect(detailLink?.getAttribute('href')).toBe('/home/auto/2-audi-modello-2-2020');
+    expect(detailLink?.textContent).toContain('Vedi scheda (venduta)');
+    expect(detailLink?.hasAttribute('disabled')).toBeFalse();
+    expect(soldCard!.textContent).toContain('VENDUTA');
+    expect(soldCard!.textContent).toContain('Venduta');
+    expect(soldCard!.textContent).not.toContain('€ 21.000');
+  });
+
   it('should merge brands written in different ways (FIAT / Fiat)', () => {
     expect(component.marche).toEqual(['Audi', 'Fiat']);
 
