@@ -32,7 +32,6 @@
     "@angular/platform-server": "^20.3.0",
     "@angular/router": "^20.3.0",
     "@angular/ssr": "^20.3.12",
-    "@supabase/supabase-js": "^2.86.0",
     "lucide-angular": "^0.555.0",
     "ng-zorro-antd": "^20.4.3",
     "rxjs": "~7.8.0",
