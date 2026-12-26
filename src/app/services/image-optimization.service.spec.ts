@@ -4,7 +4,7 @@ describe('ImageOptimizationService storage compatibility', () => {
   const service = new ImageOptimizationService();
 
   it('keeps R2 public URLs unchanged instead of adding Supabase transformation parameters', () => {
-    const url = 'https://images.example.test/auto-vetrina/12-fiat-panda-2018/12345_0.jpg';
+    const url = 'https://media.mc-auto.it/auto-vetrina/12-fiat-panda-2018/12345_0.jpg';
     expect(service.optimizeImage(url, { width: 600, quality: 65 })).toBe(url);
     expect(service.generateSrcSet(url, 'thumbnail')).toBe(url + ' 1x');
   });
