@@ -18,12 +18,22 @@ export class ImageOptimizationService {
   private readonly CAROUSEL_QUALITY = 75;
 
   /**
-   * Trasforma URL di Supabase Storage con parametri di ottimizzazione.
-   * NOTA: il parametro `format` accetta solo 'origin' — la conversione
-   * WebP/AVIF avviene automaticamente tramite l'header Accept del browser.
+   * Applica trasformazioni solo agli URL storici Supabase Storage.
+   * Gli URL R2 e gli altri CDN vengono restituiti invariati: R2 non offre
+   * la stessa API di trasformazione query-string di Supabase.
    */
+  private isSupabaseStorageUrl(url: string): boolean {
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname.endsWith('.supabase.co')
+        && parsed.pathname.includes('/storage/v1/object/');
+    } catch {
+      return false;
+    }
+  }
+
   optimizeImage(url: string, options: ImageTransformOptions = {}): string {
-    if (!url || url.includes('placeholder')) {
+    if (!url || url.includes('placeholder') || !this.isSupabaseStorageUrl(url)) {
       return url;
     }
 
@@ -101,6 +111,9 @@ export class ImageOptimizationService {
    * Genera srcset ottimizzato per responsive images.
    */
   generateSrcSet(url: string, type: 'thumbnail' | 'carousel' = 'thumbnail'): string {
+    if (!this.isSupabaseStorageUrl(url)) {
+      return `${url} 1x`;
+    }
     if (type === 'thumbnail') {
       return [
         { width: 400, quality: 65 },
@@ -195,7 +208,7 @@ export class ImageOptimizationService {
   /**
    * Controlla quale formato immagine è supportato dal browser.
    * Da usare solo per logica applicativa, NON come valore del param `format`
-   * nelle chiamate a Supabase (che gestirebbe la conversione automaticamente).
+   * negli URL R2; il parametro resta valido solo per la compatibilità Supabase legacy.
    */
   async getSupportedFormat(): Promise<'avif' | 'webp' | 'jpg'> {
     if (await this.checkImageFormat('avif')) {
